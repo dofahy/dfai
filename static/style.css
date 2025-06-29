@@ -1,0 +1,383 @@
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+  background-color: #f4f4f4;
+}
+
+.chat-container {
+  width: 90%;
+  background-color: #fff;
+  padding: 30px;
+  border-radius: 8px;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+  margin: 20px auto;
+}
+
+textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 15px;
+  margin: 15px 0;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 16px;
+  resize: vertical;
+  overflow: auto;
+  min-height: 50px;
+}
+
+#output {
+  background-color: #f9f9f9;
+  cursor: text;
+  padding: 15px;
+  margin: 15px 0;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 16px;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+#input {
+  overflow-y: hidden;
+  resize: none;
+  height: 200px;
+}
+
+.button-container {
+  text-align: center;
+  margin-bottom: 15px
+}
+
+button {
+  display: inline-block;
+  width: 20%;
+  padding: 10px;
+  background-color: #4caf50;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+button:hover {
+  background-color: #45a049;
+}
+
+.chat-output {
+  margin-top: 20px;
+  background-color: #e7e7e7;
+  padding: 20px;
+  border-radius: 8px;
+}
+
+.chat-output pre {
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+
+input#search_query {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 10px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  font-size: 16px;
+}
+
+input#search_query:focus {
+  border-color: #aaa;
+  box-shadow: 0 0 5px rgba(0, 0, 0, 0.1);
+}
+
+.modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1001;
+  pointer-events: none;
+}
+
+.modal-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 0 5px 0;
+}
+
+.modal-buttons button {
+  width: auto; 
+  padding: 5px 5px;
+  font-size: 14px;
+}
+
+.modal-content {
+  max-height: 80vh;
+  max-width: 80vw;
+  overflow-y: auto;
+  background: #fff;
+  padding: 5px;
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+  word-wrap: break-word;
+  white-space: pre-wrap;
+  pointer-events: auto;
+}
+
+.modal-content h2 {
+  margin: 0 0 2px 0;
+}
+
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0,0,0,0.5);
+  z-index: 1000;
+}
+
+#log-content {
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: break-word;
+  margin: 0;
+}
+
+#archive-list {
+  list-style-type: none;
+  padding: 0;
+  margin: 10px 0;
+}
+
+#archive-list li {
+  padding: 6px 12px;
+  margin: 4px 0;
+  background-color: #f0f0f0;
+  border-radius: 4px;
+  transition: background-color 0.2s;
+}
+
+#archive-list li:hover {
+  background-color: #d0e0ff;
+}
+
+footer {
+  background-color: #f0f0f0;
+  padding: 10px;
+  text-align: center;
+  clear: both;
+}
+
+footer a {
+  text-decoration: none;
+  color: #337ab7;
+}
+
+.dark-mode {
+  background-color: #222;
+  color: #eee;
+}
+
+.dark-mode .chat-container {
+  background-color: #333;
+  color: #eee;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.1);
+}
+
+.dark-mode #output {
+  background-color: #555;
+  color: #eee;
+  border-color: #666;
+}
+
+.dark-mode textarea,
+.dark-mode input#search_query {
+  background-color: #444;
+  color: #fff;
+  border: 1px solid #666;
+}
+
+.dark-mode input#search_query:focus {
+  border-color: #bbb;
+  box-shadow: 0 0 5px rgba(255, 255, 255, 0.2);
+}
+
+.dark-mode .button-container button {
+  background-color: #666;
+  color: #fff;
+}
+
+.dark-mode .button-container button:hover {
+  background-color: #777;
+}
+
+.dark-mode .chat-output {
+  background-color: #444;
+  color: #eee;
+}
+
+.dark-mode .chat-output pre {
+  color: #eee;
+}
+
+.dark-mode footer {
+  background-color: #222;
+  color: #ddd;
+}
+
+.dark-mode footer a {
+  color: #bbb;
+}
+
+.dark-mode #log-content {
+  color: #ddd;
+}
+
+.dark-mode #view-log-button {
+  background-color: #666;
+  color: #fff;
+  border: 1px solid #888;
+}
+
+.dark-mode #view-log-button:hover {
+  background-color: #777;
+}
+
+.dark-mode .modal-content {
+  background-color: #2a2a2a;
+  color: #eee;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+  border: 1px solid #444;
+}
+
+.dark-mode .modal-backdrop {
+  background: rgba(0, 0, 0, 0.7);
+}
+
+.dark-mode .close-log-button {
+  background-color: #555;
+  color: #fff;
+  border: 1px solid #777;
+}
+
+.dark-mode .close-log-button:hover {
+  background-color: #666;
+}
+
+.dark-mode .archive-log-button {
+  background-color: #555;
+  color: #fff;
+  border: 1px solid #777;
+}
+
+.dark-mode .archive-log-button:hover {
+  background-color: #666;
+}
+
+.dark-mode .delete-log-button {
+  background-color: #555;
+  color: #fff;
+  border: 1px solid #777;
+}
+
+.dark-mode .delete-log-button:hover {
+  background-color: #666;
+}
+
+.dark-mode .archives-log-button {
+  background-color: #555;
+  color: #fff;
+  border: 1px solid #777;
+}
+
+.dark-mode .archives-log-button:hover {
+  background-color: #666;
+}
+
+
+.dark-mode .close-archives-button {
+  background-color: #555;
+  color: #fff;
+  border: 1px solid #777;
+}
+
+.dark-mode .close-archives-button:hover {
+  background-color: #666;
+}
+
+
+.dark-mode #archive-list li{
+  color: #ddd;
+  background-color: #555;
+}
+
+.dark-mode #archive-list li:hover{
+  color: #ddd;
+  background-color: #666;
+}
+
+
+/* Flex container for title and toggle */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* Dark mode toggle switch */
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 50px;
+  height: 24px;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #ccc;
+  border-radius: 24px;
+  transition: 0.4s;
+}
+
+.slider:before {
+  position: absolute;
+  content: "";
+  height: 16px;
+  width: 16px;
+  left: 4px;
+  bottom: 4px;
+  background-color: white;
+  border-radius: 50%;
+  transition: 0.4s;
+}
+
+/* When toggle is checked */
+input:checked+.slider {
+  background-color: #4caf50;
+}
+
+input:checked+.slider:before {
+  transform: translateX(26px);
+}
