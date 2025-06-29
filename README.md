@@ -20,18 +20,26 @@ It can scrape web pages to improve the response of the LLM.
 ## Running the Project
 
 To run the project after setup, simply execute the following command:
-python dfai.py
+python app.py
 
 If running the app for the first time, carry out the following steps:
+
 Clone the repo.
+
 In the app directory, create a virtual environment.
+
 python -m venv .venv
+
 Activate the environment and install the dependencies.
+
 pip install -r requirements.txt
 
 To use the OCI AI Service perform the following:
+
 Sign up for OCI free tier.
+
 Generate a personal_OCI_key.pem using the web OCI console.
+
 Create a config file, for example dfai.conf, that contains:
 
 [DEFAULT]
@@ -47,8 +55,9 @@ Create a .env file using the env_template.txt file.
 Again, fill it in with tenancy information.
 
 More information about OCI configuration can be found at:
+
 https://docs.oracle.com/en-us/iaas/Content/API/Concepts/sdkconfig.htm
-and by checking the code in the oci package like
+
 .venv/lib/python3.10/site-packages/oci/config.py
 
 
