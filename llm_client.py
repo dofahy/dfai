@@ -19,11 +19,11 @@ class LLMClient:
         config_profile="DEFAULT",
         compartment_id="",
         endpoint="",
-        config_ai="",
+        dfai_conf="",
         model_id="",
     ):
-        self.config_ai = config_ai
-        self.config = oci.config.from_file(config_ai, config_profile)
+        self.dfai_conf = dfai_conf
+        self.config = oci.config.from_file(dfai_conf, config_profile)
         self.client = oci.generative_ai_inference.GenerativeAiInferenceClient(
             config=self.config,
             service_endpoint=endpoint,

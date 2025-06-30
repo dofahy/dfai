@@ -38,7 +38,7 @@ To use the OCI AI Service perform the following:
 
 Sign up for OCI free tier.
 
-Generate a personal_OCI_key.pem using the web OCI console.
+Generate an OCI key.pem using the web OCI console.
 
 Create a config file, for example dfai.conf, that contains:
 
@@ -47,7 +47,7 @@ user=
 fingerprint=
 tenancy=
 region=
-key_file=personal_OCI_key.pem
+key_file=oci_key.pem
 
 Fill in the above values using your free tier tenancy information.
 

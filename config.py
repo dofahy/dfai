@@ -49,7 +49,7 @@ if production == "true":
 llm_client = LLMClient(
     compartment_id=config["compartment_id"],
     endpoint=config["endpoint"],
-    config_ai=config["dfai_conf"],
+    dfai_conf=config["dfai_conf"],
     model_id=config["model_id"],
 )
 
