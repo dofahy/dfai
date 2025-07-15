@@ -8,7 +8,7 @@ chat_history_file="chat_history.txt"
 compartment_id="ocid1.tenancy.oc1."
 endpoint="https://inference.generativeai.eu-frankfurt-1.oci.oraclecloud.com"
 
-config_ai="dfai_conf"
+dfai_conf="dfai.conf"
 
 ##  MODELS
 # Llama-3.3-70B-Instruct
