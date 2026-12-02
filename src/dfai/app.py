@@ -121,8 +121,6 @@ def create_app(test_config=None):
 
 if __name__ == "__main__":
     if production:
-        raise RuntimeError(
-            "Use a production WSGI server to run the application."
-        )
+        raise RuntimeError("Use a production WSGI server to run the application.")
 
     create_app().run(host="127.0.0.1", debug=True)
