@@ -72,10 +72,10 @@ Run tests:
 `uv run pytest`
 
 Run Ruff linting:
-`uv run ruff check .`
+`uv run ruff check`
 
 Run Ruff formatting:
-`uv run ruff format .`
+`uv run ruff format`
 
 Run pre-commit against all files:
 `uv run pre-commit run --all-files`
