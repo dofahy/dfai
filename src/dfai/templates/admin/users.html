@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="theme-color" content="#07100b" />
+        <title>DFAI // User Administration</title>
+        <link
+            rel="stylesheet"
+            type="text/css"
+            href="{{ url_for('static', filename='style.css') }}"
+        />
+    </head>
+    <body>
+        <div class="admin-shell">
+            <header class="topbar admin-topbar">
+                <a class="brand" href="{{ url_for('bp.index') }}" aria-label="DFAI home">
+                    <!-- <span class="brand__mark" aria-hidden="true"><span></span></span> -->
+                    <span class="brand__wordmark">dfai<span>//</span></span>
+                </a>
+                <div class="topbar__session">
+                    <span class="status-indicator" aria-hidden="true"></span>
+                    <span>ADMIN SESSION</span>
+                    <span class="topbar__separator">/</span>
+                    <span class="topbar__user">{{ current_user.username }}</span>
+                </div>
+                <nav class="topbar__actions" aria-label="Administration navigation">
+                    <a class="button button--quiet" href="{{ url_for('bp.index') }}">BACK TO CHAT</a>
+                    <form class="logout-form" method="post" action="{{ url_for('bp.logout') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                        <button class="button button--outline" type="submit">SIGN OUT</button>
+                    </form>
+                </nav>
+            </header>
+
+            <main class="admin-main">
+                <section class="admin-intro">
+                    <div>
+                        <p class="eyebrow"><span class="eyebrow__marker"></span> SYSTEM CONTROL / ACCESS MANAGEMENT</p>
+                        <h1>User <span>administration.</span></h1>
+                        <p class="intro-panel__description">
+                            Provision accounts, assign access levels and manage account status.
+                        </p>
+                    </div>
+                    <div class="admin-intro__badge">
+                        <span class="admin-intro__badge-label">AUTHORISED OPERATOR</span>
+                        <strong>{{ current_user.username }}</strong>
+                        <span class="session-card__signal"><span></span> ADMINISTRATOR</span>
+                    </div>
+                </section>
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        <div class="flash-stack" aria-live="polite">
+                            {% for category, message in messages %}
+                                <p class="flash-message flash-message--{{ category }}" role="alert">{{ message }}</p>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+
+                <div class="admin-layout">
+                    <section class="admin-panel create-user-panel" aria-labelledby="create-user-heading">
+                        <div class="admin-panel__heading">
+                            <span class="section-number">01</span>
+                            <div>
+                                <p class="micro-label">ACCOUNT PROVISIONING</p>
+                                <h2 id="create-user-heading">Create user</h2>
+                            </div>
+                        </div>
+                        <form class="admin-form" method="post" action="{{ url_for('admin.create_user') }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                            <div class="form-field">
+                                <label for="new-username">USERNAME</label>
+                                <input id="new-username" name="username" type="text" maxlength="80" autocomplete="off" required />
+                            </div>
+                            <div class="form-field">
+                                <label for="new-email">EMAIL ADDRESS</label>
+                                <input id="new-email" name="email" type="email" maxlength="254" autocomplete="email" required />
+                            </div>
+                            <div class="form-field">
+                                <label for="new-password">TEMPORARY PASSWORD</label>
+                                <input
+                                    id="new-password"
+                                    name="password"
+                                    type="password"
+                                    minlength="12"
+                                    autocomplete="new-password"
+                                    aria-describedby="password-help"
+                                    required
+                                />
+                                <span id="password-help" class="field-hint">Minimum 12 characters.</span>
+                            </div>
+                            <div class="form-field">
+                                <label for="new-role">ACCESS ROLE</label>
+                                <select id="new-role" name="role">
+                                    <option value="user" selected>USER</option>
+                                    <option value="admin">ADMIN</option>
+                                </select>
+                            </div>
+                            <button class="button button--primary button--full" type="submit">CREATE ACCOUNT <span aria-hidden="true">↗</span></button>
+                        </form>
+                        <p class="panel-footnote">New accounts are provisioned by an administrator. Public registration is disabled.</p>
+                    </section>
+
+                    <section class="admin-panel user-directory-panel" aria-labelledby="user-directory-heading">
+                        <div class="admin-panel__heading admin-panel__heading--spread">
+                            <div class="admin-panel__title-group">
+                                <span class="section-number">02</span>
+                                <div>
+                                    <p class="micro-label">IDENTITY DIRECTORY</p>
+                                    <h2 id="user-directory-heading">Existing users</h2>
+                                </div>
+                            </div>
+                            <span class="count-chip">{{ users|length }} ACCOUNTS</span>
+                        </div>
+
+                        <div class="table-scroll">
+                            <table class="users-table">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">USER</th>
+                                        <th scope="col">ROLE</th>
+                                        <th scope="col">STATUS</th>
+                                        <th scope="col">MANAGEMENT</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for user in users %}
+                                        <tr>
+                                            <td data-label="User">
+                                                <span class="table-user-name">{{ user.username }}</span>
+                                                <span class="table-user-email">{{ user.email }}</span>
+                                            </td>
+                                            <td data-label="Role">
+                                                <span class="role-chip role-chip--{{ user.role }}">{{ user.role|upper }}</span>
+                                            </td>
+                                            <td data-label="Status">
+                                                {% if user.is_active %}
+                                                    <span class="status-chip status-chip--active"><span></span> ACTIVE</span>
+                                                {% else %}
+                                                    <span class="status-chip status-chip--inactive"><span></span> INACTIVE</span>
+                                                {% endif %}
+                                            </td>
+                                            <td data-label="Management" class="user-actions">
+                                                <div class="user-action-grid">
+                                                    <form class="management-form" method="post" action="{{ url_for('admin.update_user_role', user_id=user.id) }}">
+                                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                                                        <label for="role-{{ user.id }}">ROLE</label>
+                                                        <select id="role-{{ user.id }}" name="role">
+                                                            <option value="user" {% if user.role == "user" %}selected{% endif %}>USER</option>
+                                                            <option value="admin" {% if user.role == "admin" %}selected{% endif %}>ADMIN</option>
+                                                        </select>
+                                                        <button class="button button--small button--quiet" type="submit">UPDATE</button>
+                                                    </form>
+
+                                                    <form class="management-form" method="post" action="{{ url_for('admin.update_user_status', user_id=user.id) }}">
+                                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                                                        {% if user.is_active %}
+                                                            <input type="hidden" name="action" value="deactivate" />
+                                                            <label>ACCOUNT STATUS</label>
+                                                            <button class="button button--small button--danger" type="submit" {% if user.id == current_user.id %}disabled title="You cannot deactivate your own account"{% endif %}>DEACTIVATE</button>
+                                                        {% else %}
+                                                            <input type="hidden" name="action" value="activate" />
+                                                            <label>ACCOUNT STATUS</label>
+                                                            <button class="button button--small button--quiet" type="submit">ACTIVATE</button>
+                                                        {% endif %}
+                                                    </form>
+
+                                                    <form class="management-form password-management-form" method="post" action="{{ url_for('admin.reset_user_password', user_id=user.id) }}">
+                                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                                                        <label for="password-{{ user.id }}">SET NEW PASSWORD</label>
+                                                        <div class="password-action-row">
+                                                            <input id="password-{{ user.id }}" name="password" type="password" minlength="12" autocomplete="new-password" placeholder="12+ characters" required />
+                                                            <button class="button button--small button--quiet" type="submit">RESET</button>
+                                                        </div>
+                                                    </form>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    {% else %}
+                                        <tr>
+                                            <td class="empty-table" colspan="4">NO ACCOUNTS FOUND</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="panel-footnote">Accounts are deactivated rather than deleted, preserving their conversation history.</p>
+                    </section>
+                </div>
+            </main>
+
+            <footer class="app-footer admin-footer">
+                <span>DFAI <span class="footer-slash">//</span> ACCESS MANAGEMENT</span>
+                <span>ADMINISTRATIVE AREA</span>
+            </footer>
+        </div>
+    </body>
+</html>

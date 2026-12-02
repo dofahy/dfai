@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="csrf-token" content="{{ csrf_token() }}" />
+        <meta name="theme-color" content="#07100b" />
+        <title>DFAI // Secure Chat Workspace</title>
+        <link
+            rel="icon"
+            type="image/svg+xml"
+            href="{{ url_for('static', filename='dfai.svg') }}"
+        />
+        <link
+            rel="icon"
+            type="image/x-icon"
+            href="{{ url_for('static', filename='dfai.ico') }}"
+        />
+        <link
+            rel="stylesheet"
+            type="text/css"
+            href="{{ url_for('static', filename='style.css') }}"
+        />
+    </head>
+
+    <body>
+        <div class="app-shell" id="app-shell">
+            <header class="topbar">
+                <a class="brand" href="{{ url_for('bp.index') }}" aria-label="DFAI home">
+                    <!-- <span class="brand__mark" aria-hidden="true"><span></span></span> -->
+                    <span class="brand__wordmark">dfai<span>//</span></span>
+                </a>
+
+                <div class="topbar__session" aria-label="Session status">
+                    <span class="status-indicator" aria-hidden="true"></span>
+                    <span>SESSION ACTIVE</span>
+                    <span class="topbar__separator">/</span>
+                    <span class="topbar__user">{{ current_user.username }}</span>
+                </div>
+
+                <nav class="topbar__actions" aria-label="Main navigation">
+                    {% if current_user.role == "admin" %}
+                        <a class="button button--quiet" href="{{ url_for('admin.users') }}">
+                            <span aria-hidden="true">⌘</span> ADMIN
+                        </a>
+                    {% endif %}
+                    <button id="view-log-button" class="button button--quiet" type="button" aria-controls="log-drawer" aria-expanded="false">
+                        <span aria-hidden="true">▤</span> HISTORY
+                    </button>
+                    <label class="theme-switch" for="dark-mode-toggle" title="Toggle light and dark themes">
+                        <span class="theme-switch__label">THEME</span>
+                        <input type="checkbox" id="dark-mode-toggle" />
+                        <span class="theme-switch__track" aria-hidden="true">
+                            <span class="theme-switch__thumb"></span>
+                        </span>
+                    </label>
+                    <form class="logout-form" method="post" action="{{ url_for('bp.logout') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                        <button class="button button--outline" type="submit">SIGN OUT</button>
+                    </form>
+                </nav>
+            </header>
+
+            <main class="main-content">
+                <!-- <section class="intro-panel" aria-labelledby="page-title">
+                    <div class="intro-panel__copy">
+                        <p class="eyebrow"><span class="eyebrow__marker"></span> PRIVATE INFERENCE INTERFACE</p>
+                        <h1 id="page-title">Make the next <span>connection.</span></h1>
+                        <p class="intro-panel__description">
+                            A focused workspace for ideas, analysis and retrieval.
+                            Send a message to begin a new exchange.
+                        </p>
+                    </div>
+                    <div class="session-card" aria-label="Current session status">
+                        <div class="session-card__topline">
+                            <span class="micro-label">SYSTEM STATUS</span>
+                            <span class="session-card__signal"><span></span> READY</span>
+                        </div>
+                        <div class="session-card__value">ONLINE<span>_</span></div>
+                        <div class="signal-bars" aria-hidden="true">
+                            <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                        </div>
+                        <div class="session-card__foot">
+                            <span>AUTHENTICATED SESSION</span>
+                            <span>DFAI / 01</span>
+                        </div>
+                    </div>
+                </section> -->
+
+                <section class="workspace" aria-label="Chat workspace">
+                    <div class="workspace__topline">
+                        <div class="workspace__section-label">
+                            <span class="section-number">01</span>
+                            <span>ACTIVE CHANNEL</span>
+                        </div>
+                        <div class="workspace__encryption">
+                            <span class="lock-indicator" aria-hidden="true">◆</span>
+                            PRIVATE SESSION
+                        </div>
+                    </div>
+
+                    <section class="response-panel" aria-labelledby="response-heading">
+                        <div class="panel-heading">
+                            <div class="panel-heading__title">
+                                <span class="panel-heading__glyph" aria-hidden="true">&gt;_</span>
+                                <h2 id="response-heading">ASSISTANT OUTPUT</h2>
+                            </div>
+                            <span class="panel-state"><span></span> READY FOR INPUT</span>
+                        </div>
+                        <div id="output" role="log" aria-live="polite" aria-relevant="additions text"></div>
+                    </section>
+
+                    <section class="composer-panel" aria-label="Compose a message">
+                        <div class="panel-heading composer-panel__heading">
+                            <label for="input" class="panel-heading__title">
+                                <span class="panel-heading__glyph" aria-hidden="true">01:</span>
+                                <span>YOUR MESSAGE</span>
+                            </label>
+                            <span class="keyboard-hint">ENTER TO SEND <span>/</span> SHIFT + ENTER FOR NEW LINE</span>
+                        </div>
+                        <textarea
+                            id="input"
+                            placeholder="Type a message..."
+                            aria-label="Message to the assistant"
+                            spellcheck="true"
+                        ></textarea>
+                        <div class="composer-panel__footer">
+                            <label class="source-field" for="search_query">
+                                <span class="source-field__label">WEB CONTEXT <span>OPTIONAL</span></span>
+                                <input
+                                    type="url"
+                                    id="search_query"
+                                    placeholder="https://example.com/article"
+                                    autocomplete="url"
+                                />
+                            </label>
+                            <div class="composer-actions">
+                                <button id="clearMemoryButton" class="button button--quiet" type="button">
+                                    <span aria-hidden="true">↻</span> NEW THREAD
+                                </button>
+                                <button id="send_button" class="button button--primary" type="button">
+                                    TRANSMIT <span aria-hidden="true">↗</span>
+                                </button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="transcript-panel" aria-labelledby="transcript-heading">
+                        <div class="panel-heading">
+                            <div class="panel-heading__title">
+                                <span class="section-number">02</span>
+                                <h2 id="transcript-heading">SESSION TRANSCRIPT</h2>
+                            </div>
+                            <span class="micro-label">CURRENT CONVERSATION</span>
+                        </div>
+                        <div class="chat-output">
+                            <pre>{{ chat_output }}</pre>
+                        </div>
+                    </section>
+                </section>
+            </main>
+
+            <footer class="app-footer">
+                <span>DFAI <span class="footer-slash">//</span> PRIVATE WORKSPACE</span>
+                <span>&copy; 2025 Donal Fahy</span>
+            </footer>
+        </div>
+
+        <div id="log-backdrop" class="drawer-backdrop" aria-hidden="true"></div>
+        <aside
+            id="log-drawer"
+            class="log-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="log-drawer-title"
+            aria-hidden="true"
+            tabindex="-1"
+            inert
+        >
+            <div class="log-drawer__header">
+                <div>
+                    <p class="eyebrow"><span class="eyebrow__marker"></span> STORAGE / HISTORY</p>
+                    <h2 id="log-drawer-title">Conversation log</h2>
+                    <p class="log-drawer__subtitle">Review, archive or restore previous exchanges.</p>
+                </div>
+                <button class="icon-button close-log-button" type="button" aria-label="Close conversation history">×</button>
+            </div>
+
+            <div class="log-drawer__actions" aria-label="Conversation actions">
+                <button class="button button--quiet archive-log-button" type="button">ARCHIVE</button>
+                <button class="button button--quiet archives-log-button" type="button">ARCHIVES</button>
+                <button class="button button--danger delete-log-button" type="button">DELETE</button>
+            </div>
+
+            <div class="log-drawer__body">
+                <div class="log-drawer__body-label">
+                    <span>TRANSCRIPT DATA</span>
+                    <span class="panel-state"><span></span> READ ONLY</span>
+                </div>
+                <pre id="log-content" aria-live="polite">Select History to load the current conversation.</pre>
+            </div>
+
+            <div class="log-drawer__footer">
+                <span>END OF CURRENT RECORD</span>
+                <button class="button button--outline close-log-button" type="button">CLOSE PANEL</button>
+            </div>
+        </aside>
+
+        <div id="archives-backdrop" class="modal-backdrop" aria-hidden="true" style="display: none;"></div>
+        <div
+            id="archives-modal"
+            class="modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="archives-title"
+            aria-hidden="true"
+            style="display: none;"
+        >
+            <div class="modal-content">
+                <div class="modal-content__header">
+                    <div>
+                        <p class="eyebrow"><span class="eyebrow__marker"></span> STORAGE / ARCHIVES</p>
+                        <h2 id="archives-title">Archived conversations</h2>
+                    </div>
+                    <button class="icon-button close-archives-button" type="button" aria-label="Close archives">×</button>
+                </div>
+                <p id="archive-file-count" class="archive-help">Select an archive to restore.</p>
+                <ul id="archive-list"></ul>
+                <div class="modal-buttons">
+                    <button class="button button--outline close-archives-button" type="button">CLOSE</button>
+                </div>
+            </div>
+        </div>
+
+        <script
+            src="{{ url_for('static', filename='js/script.js') }}"
+            defer
+        ></script>
+    </body>
+</html>

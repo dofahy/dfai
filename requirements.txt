@@ -1,7 +1,0 @@
-# The app uses the following additional packages.
-# The Python version is currently 3.10
-Flask
-requests
-oci
-beautifulsoup4
-python-dotenv

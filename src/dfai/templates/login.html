@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Sign in | dfai</title>
+        <style>
+            :root {
+                color-scheme: light dark;
+                font-family: system-ui, sans-serif;
+            }
+            body {
+                min-height: 100vh;
+                margin: 0;
+                display: grid;
+                place-items: center;
+                background: Canvas;
+                color: CanvasText;
+            }
+            main {
+                width: min(22rem, calc(100% - 3rem));
+                padding: 1.5rem;
+                border: 1px solid color-mix(in srgb, CanvasText 20%, transparent);
+                border-radius: 0.75rem;
+            }
+            h1 {
+                margin-top: 0;
+                text-align: center;
+            }
+            label {
+                display: block;
+                margin: 1rem 0 0.35rem;
+            }
+            input {
+                box-sizing: border-box;
+                width: 100%;
+                padding: 0.7rem;
+                border: 1px solid color-mix(in srgb, CanvasText 35%, transparent);
+                border-radius: 0.35rem;
+                font: inherit;
+            }
+            button {
+                width: 100%;
+                margin-top: 1.25rem;
+                padding: 0.75rem;
+                border: 0;
+                border-radius: 0.35rem;
+                font: inherit;
+                font-weight: 600;
+                cursor: pointer;
+            }
+            .error {
+                color: #b42318;
+            }
+        </style>
+    </head>
+    <body>
+        <main>
+            <h1>dfai sign in</h1>
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <p class="{{ category }}" role="alert">{{ message }}</p>
+                {% endfor %}
+            {% endwith %}
+            <form method="post" action="{{ url_for('bp.login') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <input type="hidden" name="next" value="{{ next_url }}" />
+                <label for="username">Username</label>
+                <input
+                    id="username"
+                    name="username"
+                    type="text"
+                    autocomplete="username"
+                    maxlength="80"
+                    required
+                    autofocus
+                />
+                <label for="password">Password</label>
+                <input
+                    id="password"
+                    name="password"
+                    type="password"
+                    autocomplete="current-password"
+                    required
+                />
+                <button type="submit">Sign in</button>
+            </form>
+        </main>
+    </body>
+</html>

@@ -1,0 +1,24 @@
+# Sample Environment config. Create a config/.env using your tenancy details.
+
+production=false
+
+SECRET_KEY=# Generate a key using `python -c 'import secrets; print(secrets.token_hex(32))'`
+
+SQLALCHEMY_DATABASE_URI=sqlite:///dfai.sqlite3
+
+# Available: canned, ollama, oci
+INFERENCE_PROVIDER=canned
+
+CANNED_RESPONSE_FILE=src/dfai/data/responses/drunken.txt
+
+# Ollama
+OLLAMA_BASE_URL=http://192.168.xxx.xxx:11434
+OLLAMA_MODEL=gemma4:12b
+OLLAMA_TIMEOUT=300
+
+# OCI
+compartment_id="ocid1.tenancy.oc1..xxx"
+endpoint="https://inference.generativeai.eu-frankfurt-1.oci.oraclecloud.com"
+config_ai="config/dfai.conf"
+# Llama-3.3-70B-Instruct
+model_id="ocid1.generativeaimodel.oc1.eu-frankfurt-1.amaaaaaask7dceya4tdabclcsqbc3yj2mozvvqoq5ccmliv3354hfu3mx6bq"

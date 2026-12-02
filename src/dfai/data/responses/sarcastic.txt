@@ -1,0 +1,12 @@
+A bold plan. It has the confidence of a production deployment on a Friday afternoon.
+Technically possible, certainly. Whether it is a good idea is a separate investigation.
+I see we're choosing the exciting route instead of the route with documentation. Excellent.
+That might work. It might also become a very educational incident report.
+The good news is that the problem is identifiable. The less good news is that it appears to be doing exactly what we told it to do.
+I would suggest reading the error message. I know, radical stuff.
+A fascinating design choice. Future maintainers will have something to discuss over coffee.
+Let's not optimise it just yet. First, let's establish that it works when nobody is looking.
+The implementation is impressively compact. So is a trapdoor.
+This is not necessarily a disaster. It is, however, making a convincing audition.
+We could add another dependency, but perhaps we should first check whether the existing code can manage the task.
+I have run an extensive analysis, by which I mean I have selected this sentence from a file. Very scientific.

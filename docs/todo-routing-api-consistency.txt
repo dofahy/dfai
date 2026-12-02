@@ -1,0 +1,7 @@
+# Future Work: Consistent API Authentication Responses
+
+The current unauthorized-request handler distinguishes browser pages from other requests using URL paths. Browser requests to `/` and `/admin/` routes are redirected to the login page, while other unauthenticated requests receive a JSON `401` response.
+
+This path-based approach can produce inconsistent results. For example, a JavaScript `fetch()` request to a path treated as a browser page may follow a login redirect and receive HTML instead of the expected JSON response. Conversely, direct browser navigation to other protected routes may receive a JSON error instead of a login redirect.
+
+Future work: review and organise the application's routes so browser-facing pages and API endpoints are clearly distinguished. Browser routes should redirect unauthenticated users to the login page; API routes should return consistent JSON error responses with appropriate HTTP status codes (such as `401` or `403`). Review the existing blueprints and callers before changing the routing or unauthorized-request handler.

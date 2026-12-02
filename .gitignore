@@ -4,9 +4,15 @@ __pycache__/
 # Environments
 .env
 .venv
+.vscode
 
 # App Specific
 chat_history*.txt
 dfai.conf
 dfai_key.pem
+oci-key.pem
 *.log
+
+.coverage
+instance/*.sqlite3
+instance/*.sqlite3-*
