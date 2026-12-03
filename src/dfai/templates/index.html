@@ -1,26 +1,17 @@
-<!DOCTYPE html>
-<html lang="en">
-    <head>
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        {% if not demo_mode %}
-            <meta name="csrf-token" content="{{ csrf_token() }}" />
-        {% endif %}
-        <meta name="theme-color" content="#07100b" />
-        <title>dfai // Secure Chat Workspace</title>
-        {% if not demo_mode %}
-            <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='dfai.svg') }}" />
-            <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}" />
-        {% endif %}
-        <link
-            rel="stylesheet"
-            type="text/css"
-            href="{{ url_for('static', filename='css/app.css') }}"
-        />
-    </head>
+{% extends "base.html" %}
 
-    <body data-user-id="{{ 'demo' if demo_mode else current_user.id }}" data-provider="{{ 'demo' if demo_mode else 'flask' }}">
-        {% if demo_mode %}
+{% set page_title = "dfai // Secure Chat Workspace" %}
+{% set include_csrf_meta = true %}
+{% set include_favicon = true %}
+{% set stylesheets = ["css/app.css"] %}
+
+{% block body_attributes %}
+    data-user-id="{{ 'demo' if demo_mode else current_user.id }}"
+    data-provider="{{ 'demo' if demo_mode else 'flask' }}"
+{% endblock %}
+
+{% block body_content %}
+{% if demo_mode %}
             {% include 'includes/demo_banner.html' %}
         {% endif %}
         <div class="app-shell" id="app-shell">
@@ -243,7 +234,8 @@ Try asking about authentication, inference providers, application architecture o
                 </div>
             </div>
         </div>
+{% endblock %}
 
-        <script type="module" src="{{ url_for('static', filename='js/app.js') }}"></script>
-    </body>
-</html>
+{% block page_scripts %}
+    <script type="module" src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% endblock %}

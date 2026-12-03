@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% set stylesheets = ["css/app.css", "css/auth.css"] %}
+{% set body_class = "auth-page" %}
+
+{% block body_content %}
+    <main class="auth-card {{ auth_card_class|default('') }}">
+        {% include "includes/auth_brand.html" %}
+        {% block auth_content %}{% endblock %}
+    </main>
+    <footer class="auth-footer">dfai <span>//</span> {{ auth_footer_label }}</footer>
+{% endblock %}

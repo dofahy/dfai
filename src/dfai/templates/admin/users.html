@@ -1,45 +1,13 @@
-<!DOCTYPE html>
-<html lang="en">
-    <head>
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <meta name="theme-color" content="#07100b" />
-        <title>dfai // User Administration</title>
-        <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/app.css') }}" />
-    </head>
-    <body>
-        {% if demo_mode %}
-            {% include 'includes/demo_banner.html' %}
-        {% endif %}
-        <div class="admin-shell">
-            <header class="topbar admin-topbar">
-                <a class="brand" href="{{ url_for('bp.index') }}" aria-label="dfai home">
-                    <span class="brand__wordmark">dfai<span>//</span></span>
-                </a>
-                <div class="topbar__session">
-                    <span class="status-indicator" aria-hidden="true"></span>
-                    <span>{{ 'ADMIN PREVIEW' if demo_mode else 'ADMIN SESSION' }}</span>
-                    <span class="topbar__separator">/</span>
-                    <span class="topbar__user">{{ current_user.username }}</span>
-                </div>
-                <nav class="topbar__actions" aria-label="Administration navigation">
-                    {% if demo_mode %}
-                        <a class="button button--quiet" href="{{ url_for('admin.settings') }}">APP CONFIGURATION</a>
-                        <a class="button button--quiet" href="{{ url_for('bp.index') }}">BACK TO CHAT</a>
-                    {% else %}
-                        <a class="button button--quiet" href="{{ url_for('bp.change_password') }}">CHANGE PASSWORD</a>
-                        <a class="button button--quiet" href="{{ url_for('admin.settings') }}">APP CONFIG</a>
-                        <a class="button button--quiet" href="{{ url_for('bp.index') }}">BACK TO CHAT</a>
-                        <form class="logout-form" method="post" action="{{ url_for('bp.logout') }}">
-                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-                            <button class="button button--outline" type="submit">SIGN OUT</button>
-                        </form>
-                    {% endif %}
-                </nav>
-            </header>
+{% extends "admin/base.html" %}
 
-            <main class="admin-main">
-                <section class="admin-intro">
+{% set page_title = "dfai // User Administration" %}
+{% set admin_other_url = url_for('admin.settings') %}
+{% set admin_other_label = "APP CONFIGURATION" if demo_mode else "APP CONFIG" %}
+{% set admin_footer_context = "ADMIN PREVIEW" if demo_mode else "ACCESS MANAGEMENT" %}
+{% set admin_footer_status = "FICTIONAL DATA / NO AUTHENTICATION" if demo_mode else "ADMINISTRATIVE AREA" %}
+
+{% block admin_content %}
+<section class="admin-intro">
                     <div>
                         <p class="eyebrow"><span class="eyebrow__marker"></span> SYSTEM CONTROL / ACCESS MANAGEMENT</p>
                         <h1>User <span>administration.</span></h1>
@@ -52,15 +20,7 @@
                     </div>
                 </section>
 
-                {% with messages = get_flashed_messages(with_categories=true) %}
-                    {% if messages %}
-                        <div class="flash-stack" aria-live="polite">
-                            {% for category, message in messages %}
-                                <p class="flash-message flash-message--{{ category }}" role="alert">{{ message }}</p>
-                            {% endfor %}
-                        </div>
-                    {% endif %}
-                {% endwith %}
+                {% include "includes/flash_messages.html" %}
 
                 <div class="admin-layout">
                     <section class="admin-panel create-user-panel" aria-labelledby="create-user-heading">
@@ -201,12 +161,4 @@
                         <p class="panel-footnote">{{ 'All accounts and addresses are fictional. No account data is connected to the public site.' if demo_mode else 'Accounts are deactivated rather than deleted, preserving their conversation history.' }}</p>
                     </section>
                 </div>
-            </main>
-
-            <footer class="app-footer admin-footer">
-                <span>dfai <span class="footer-slash">//</span> {{ 'ADMIN PREVIEW' if demo_mode else 'ACCESS MANAGEMENT' }}</span>
-                <span>{{ 'FICTIONAL DATA / NO AUTHENTICATION' if demo_mode else 'ADMINISTRATIVE AREA' }}</span>
-            </footer>
-        </div>
-    </body>
-</html>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% if flash_variant|default("standard") == "auth" %}
+            {% for category, message in messages %}
+                <p class="auth-message auth-message--{{ category }}" role="alert">{{ message }}</p>
+            {% endfor %}
+        {% else %}
+            <div class="flash-stack" aria-live="polite">
+                {% for category, message in messages %}
+                    <p class="flash-message flash-message--{{ category }}" role="alert">{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endif %}
+{% endwith %}

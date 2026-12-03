@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block body_content %}
+    {% if demo_mode %}
+        {% include "includes/demo_banner.html" %}
+    {% endif %}
+    <div class="admin-shell">
+        {% include "includes/admin_header.html" %}
+        <main class="admin-main">
+            {% block admin_content %}{% endblock %}
+        </main>
+        {% include "includes/admin_footer.html" %}
+    </div>
+{% endblock %}

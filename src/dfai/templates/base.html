@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        {% include "includes/head.html" %}
+        {% block extra_head %}{% endblock %}
+    </head>
+    <body class="{{ body_class|default('') }}" {% block body_attributes %}{% endblock %}>
+        {% block body_content %}{% endblock %}
+        {% block page_scripts %}{% endblock %}
+    </body>
+</html>

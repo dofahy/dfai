@@ -1,0 +1,25 @@
+<header class="topbar admin-topbar">
+    <a class="brand" href="{{ url_for('bp.index') }}" aria-label="dfai home">
+        <span class="brand__wordmark">dfai<span>//</span></span>
+    </a>
+    <div class="topbar__session">
+        <span class="status-indicator" aria-hidden="true"></span>
+        <span>{{ 'ADMIN PREVIEW' if demo_mode else 'ADMIN SESSION' }}</span>
+        <span class="topbar__separator">/</span>
+        <span class="topbar__user">{{ current_user.username }}</span>
+    </div>
+    <nav class="topbar__actions" aria-label="Administration navigation">
+        {% if demo_mode %}
+            <a class="button button--quiet" href="{{ admin_other_url }}">{{ admin_other_label }}</a>
+            <a class="button button--quiet" href="{{ url_for('bp.index') }}">BACK TO CHAT</a>
+        {% else %}
+            <a class="button button--quiet" href="{{ url_for('bp.change_password') }}">CHANGE PASSWORD</a>
+            <a class="button button--quiet" href="{{ admin_other_url }}">{{ admin_other_label }}</a>
+            <a class="button button--quiet" href="{{ url_for('bp.index') }}">BACK TO CHAT</a>
+            <form class="logout-form" method="post" action="{{ url_for('bp.logout') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <button class="button button--outline" type="submit">SIGN OUT</button>
+            </form>
+        {% endif %}
+    </nav>
+</header>

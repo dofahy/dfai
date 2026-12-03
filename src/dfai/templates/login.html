@@ -1,25 +1,17 @@
-<!DOCTYPE html>
-<html lang="en">
-    <head>
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <meta name="theme-color" content="#07100b" />
-        <title>Sign in | dfai</title>
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}" />
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}" />
-    </head>
-    <body class="auth-page">
-        <main class="auth-card">
-            <a class="auth-brand" href="{{ url_for('bp.login') }}" aria-label="dfai sign in">dfai<span>//</span></a>
-            <p class="eyebrow"><span class="eyebrow__marker"></span> PRIVATE INFERENCE INTERFACE</p>
+{% extends "auth/base.html" %}
+
+{% set page_title = "Sign in | dfai" %}
+{% set auth_brand_href = url_for('bp.login') %}
+{% set auth_brand_aria = "dfai sign in" %}
+{% set auth_footer_label = "SECURE CHAT WORKSPACE" %}
+
+{% block auth_content %}
+<p class="eyebrow"><span class="eyebrow__marker"></span> PRIVATE INFERENCE INTERFACE</p>
             <h1>Sign in<span>.</span></h1>
             <p class="auth-description">Access your dfai workspace using your account credentials.</p>
 
-            {% with messages = get_flashed_messages(with_categories=true) %}
-                {% for category, message in messages %}
-                    <p class="auth-message auth-message--{{ category }}" role="alert">{{ message }}</p>
-                {% endfor %}
-            {% endwith %}
+            {% set flash_variant = "auth" %}
+            {% include "includes/flash_messages.html" %}
 
             <form class="auth-form" method="post" action="{{ url_for('bp.login') }}">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
@@ -35,7 +27,4 @@
                 <button class="button button--primary button--full" type="submit">SIGN IN <span aria-hidden="true">↗</span></button>
             </form>
             <p class="auth-footnote">Authentication is handled by your dfai installation. Never share your credentials.</p>
-        </main>
-        <footer class="auth-footer">dfai <span>//</span> SECURE CHAT WORKSPACE</footer>
-    </body>
-</html>
+{% endblock %}
