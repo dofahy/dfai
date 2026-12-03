@@ -126,16 +126,18 @@ uv tool install --force ./dist/dfai-2.1.0-py3-none-any.whl
 
 To use OCI Generative AI:
 
-1. Create an OCI account and configure an API key for the OCI user.
-2. Create an OCI SDK config file and store the private key securely outside the source tree.
-```
-    openssl genrsa -out oci-key.pem 2048
-    openssl rsa -pubout -in oci-key.pem -out oci-key_pub.pem
-    Or
-    ssh-keygen -f oci-key.pem -e -m PEM > oci-key_pub.pem
-```
-    - Upload oci-key_pub.pem to your OCI user’s API Keys.
-3. Enter the config-file path, compartment OCID, endpoint and model OCID in the admin application configuration page.
+Create an OCI account and configure an API key for the OCI user.
+
+Create an OCI SDK config file and store the private key securely outside the source tree.
+
+`openssl genrsa -out oci-key.pem 2048`
+
+`openssl rsa -pubout -in oci-key.pem -out oci-key_pub.pem`
+
+
+Upload oci-key_pub.pem to your OCI user’s API Keys.
+
+Enter the config-file path, compartment OCID, endpoint and model OCID in the admin application configuration page.
 
 See the [OCI SDK configuration documentation](https://docs.oracle.com/en-us/iaas/Content/API/Concepts/sdkconfig.htm).
 
