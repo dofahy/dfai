@@ -21,14 +21,7 @@ Screenshot of 2024 version:
 
 ## Install and run
 
-dfai supports Python 3.13 and newer. Install the released wheel with `uv`:
-
-```bash
-uv tool install ./dist/dfai-2.1.0-py3-none-any.whl
-dfai
-```
-
-Or install from a source checkout:
+dfai supports Python 3.14 and newer. Install the released wheel with `uv`:
 
 ```bash
 uv tool install .
@@ -116,25 +109,17 @@ uv run flask --app dfai.app db upgrade
 uv run flask --app dfai.app db current
 ```
 
-### Build release artifacts
+### Build
 
 Build the wheel and source distribution:
 
 ```bash
 uv build
 ```
-
-The artifacts are written to `dist/`. Install a locally built wheel for testing with:
+Install a locally built wheel for testing with:
 
 ```bash
 uv tool install --force ./dist/dfai-2.1.0-py3-none-any.whl
-```
-
-To publish a GitHub release, push a version tag. The release workflow installs Python 3.13, runs Ruff and pytest, builds the wheel and source distribution, and attaches both artifacts to the GitHub release:
-
-```bash
-git tag v2.1.0
-git push origin v2.1.0
 ```
 
 ### OCI setup
@@ -148,7 +133,7 @@ To use OCI Generative AI:
     openssl rsa -pubout -in oci-key.pem -out oci-key_pub.pem
     Or
     ssh-keygen -f oci-key.pem -e -m PEM > oci-key_pub.pem
-    ```
+```
     - Upload oci-key_pub.pem to your OCI user’s API Keys.
 3. Enter the config-file path, compartment OCID, endpoint and model OCID in the admin application configuration page.
 
