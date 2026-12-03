@@ -130,6 +130,7 @@ def test_admin_can_create_standard_user(admin_client, db_app):
         assert user is not None
         assert user.role == "user"
         assert user.is_active is True
+        assert user.must_change_password is True
         assert check_password_hash(user.password_hash, "long-enough-password")
 
 
@@ -336,6 +337,7 @@ def test_admin_can_reset_another_users_password(admin_client, db_app):
         user = db.session.get(User, user_id)
         assert check_password_hash(user.password_hash, "replacement-password")
         assert not check_password_hash(user.password_hash, "initial-password")
+        assert user.must_change_password is False
 
 
 def test_admin_rejects_short_password_reset(admin_client, db_app):

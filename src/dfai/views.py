@@ -6,12 +6,27 @@ from urllib.parse import urlparse
 from flask import jsonify, request
 from flask_login import current_user
 
-from dfai.config import llm_client, web_scraper
+from dfai.config import get_runtime_llm_client
 from dfai.conversation_manager import (
     ConversationNotFound,
     UserNotFound,
     conversation_manager,
 )
+from dfai.web_scraper import WebScraper
+
+
+class _LLMClientProxy:
+    """Resolve the client from the active app so admin config changes apply."""
+
+    def send_message(self, *args, **kwargs):
+        return get_runtime_llm_client().send_message(*args, **kwargs)
+
+    def summarise_content(self, *args, **kwargs):
+        return get_runtime_llm_client().summarise_content(*args, **kwargs)
+
+
+llm_client = _LLMClientProxy()
+web_scraper = WebScraper()
 
 
 def generate_response():
@@ -97,8 +112,8 @@ def fetch_and_summarise(url: str) -> str:
     try:
         verify_url = urlparse(url)
 
-        if not all([verify_url.scheme, verify_url.netloc]):
-            raise ValueError("Invalid URL")
+        if verify_url.scheme not in {"http", "https"} or not verify_url.netloc:
+            raise ValueError("Only HTTP and HTTPS URLs are supported.")
 
         retrieved_content = web_scraper.fetch_content_from_url(url)
 

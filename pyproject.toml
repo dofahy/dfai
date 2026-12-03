@@ -1,6 +1,6 @@
 [project]
 name = "dfai"
-version = "2.0.0"
+version = "2.1.0"
 description = "A chatbot UI written in Python and the Flask framework."
 readme = "README.md"
 authors = [
@@ -15,6 +15,7 @@ dependencies = [
     "flask-sqlalchemy>=3.1.1",
     "flask-wtf>=1.2.2",
     "oci>=2.193.0",
+    "platformdirs>=4.5.0",
     "python-dotenv>=1.2.4",
     "requests>=2.34.2",
     "sqlalchemy>=2.1.9",
@@ -22,6 +23,7 @@ dependencies = [
 
 [project.scripts]
 dfai = "dfai:main"
+dev = "dfai:dev"
 
 [build-system]
 requires = ["uv_build>=0.13.10,<0.14.0"]
@@ -29,7 +31,9 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
+    "bandit>=1.9.4",
     "pre-commit>=4.7.0",
+    "pylint>=4.1.5",
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
     "ruff==0.17.6",
@@ -46,6 +50,7 @@ select = [
     "I",    # Import sorting
     "B",    # Bugbear
     "UP",   # Python upgrades
+    # "S",    # Security rules (Bandit overlap)
 ]
 
 [tool.ruff.format]

@@ -1,11 +1,31 @@
-"""Administrative routes for managing DFAI users."""
+"""Administrative routes for managing dfai users."""
 
-from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+import os
+from pathlib import Path
+from urllib.parse import urlparse
+
+from flask import (
+    Blueprint,
+    abort,
+    current_app,
+    flash,
+    redirect,
+    render_template,
+    request,
+    url_for,
+)
 from flask_login import current_user
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from werkzeug.security import generate_password_hash
 
+from dfai.config import (
+    ADMIN_SETTINGS_KEYS,
+    PROJECT_ROOT,
+    get_runtime_config_dir,
+    make_llm_client,
+    save_admin_settings,
+)
 from dfai.decorators import admin_required
 from dfai.extensions import db
 from dfai.models import User
@@ -42,6 +62,105 @@ def users():
         select(User).order_by(func.lower(User.username), User.id)
     ).all()
     return render_template("admin/users.html", users=all_users)
+
+
+@admin_bp.route("/settings", methods=["GET", "POST"])
+@admin_required
+def settings():
+    current_settings = current_app.extensions["dfai_settings"]
+
+    if request.method == "POST":
+        values = {
+            key: (request.form.get(key) or "").strip() for key in ADMIN_SETTINGS_KEYS
+        }
+        provider = values["INFERENCE_PROVIDER"].lower()
+        if provider not in {"canned", "ollama", "oci"}:
+            abort(400, description="Unsupported inference provider.")
+        values["INFERENCE_PROVIDER"] = provider
+
+        try:
+            timeout = int(values["OLLAMA_TIMEOUT"] or "300")
+            if timeout < 1 or timeout > 3600:
+                raise ValueError
+        except ValueError:
+            flash("Ollama timeout must be between 1 and 3600 seconds.", "error")
+            return render_template("admin/settings.html", settings=current_settings)
+
+        values["OLLAMA_TIMEOUT"] = str(timeout)
+        if provider == "ollama":
+            parsed_url = urlparse(values["OLLAMA_BASE_URL"])
+            if parsed_url.scheme not in {"http", "https"} or not parsed_url.netloc:
+                flash("Enter a valid HTTP or HTTPS Ollama base URL.", "error")
+                return render_template("admin/settings.html", settings=values)
+            if not values["OLLAMA_MODEL"]:
+                flash("An Ollama model name is required.", "error")
+                return render_template("admin/settings.html", settings=values)
+
+        if provider == "oci":
+            required = ("compartment_id", "endpoint", "config_ai", "model_id")
+            if any(not values[key] for key in required):
+                flash(
+                    "OCI requires a config file, compartment, endpoint and model ID.",
+                    "error",
+                )
+                return render_template("admin/settings.html", settings=values)
+            config_path = Path(values["config_ai"]).expanduser()
+            if not config_path.is_absolute():
+                candidates = [
+                    PROJECT_ROOT / config_path,
+                    get_runtime_config_dir(current_settings) / config_path,
+                ]
+                config_path = next(
+                    (path for path in candidates if path.is_file()), candidates[0]
+                )
+            if not config_path.is_file():
+                flash("The configured OCI SDK config file does not exist.", "error")
+                return render_template("admin/settings.html", settings=values)
+            endpoint = urlparse(values["endpoint"])
+            if endpoint.scheme != "https" or not endpoint.netloc:
+                flash("The OCI endpoint must be a valid HTTPS URL.", "error")
+                return render_template("admin/settings.html", settings=values)
+
+        if values["CANNED_RESPONSE_FILE"]:
+            response_path = Path(values["CANNED_RESPONSE_FILE"]).expanduser()
+            if not response_path.is_absolute():
+                candidates = [
+                    PROJECT_ROOT / response_path,
+                    get_runtime_config_dir(current_settings) / response_path,
+                ]
+                response_path = next(
+                    (path for path in candidates if path.is_file()), candidates[0]
+                )
+            if not response_path.is_file():
+                flash("The configured canned response file does not exist.", "error")
+                return render_template("admin/settings.html", settings=values)
+
+        try:
+            candidate_settings = dict(current_settings)
+            candidate_settings.update(values)
+            # Process environment variables are authoritative even when an
+            # administrator edits the persisted user configuration.
+            environment_keys = (
+                *candidate_settings,
+                "SECRET_KEY",
+                "SQLALCHEMY_DATABASE_URI",
+            )
+            for key in environment_keys:
+                if key in os.environ:
+                    candidate_settings[key] = os.environ[key]
+            candidate_client = make_llm_client(candidate_settings)
+            updated_settings = save_admin_settings(values, current_settings)
+            current_app.extensions["dfai_settings"] = updated_settings
+            current_app.extensions["dfai_llm_client"] = candidate_client
+        except Exception as exc:
+            current_app.logger.exception("Unable to apply application configuration")
+            flash(f"Unable to save application configuration: {exc}", "error")
+            return render_template("admin/settings.html", settings=values)
+
+        flash("Application configuration saved.", "success")
+        return redirect(url_for("admin.settings"))
+
+    return render_template("admin/settings.html", settings=current_settings)
 
 
 @admin_bp.route("/users/new", methods=["POST"])
@@ -87,6 +206,7 @@ def create_user():
         password_hash=generate_password_hash(password),
         role=role,
         is_active=True,
+        must_change_password=True,
     )
 
     db.session.add(user)
@@ -97,7 +217,11 @@ def create_user():
         flash("Could not create user. Check for duplicate details.", "error")
         return redirect(url_for("admin.users"))
 
-    flash(f"User {user.username} created successfully.", "success")
+    flash(
+        f"User {user.username} created successfully. They must change this "
+        "password on first sign-in.",
+        "success",
+    )
     return redirect(url_for("admin.users"))
 
 
@@ -166,7 +290,11 @@ def reset_user_password(user_id):
         )
         return redirect(url_for("admin.users"))
 
+    # The administrator explicitly supplied the new password, so it is the
+    # account's active password immediately. The user can later change it
+    # through their own account page.
     user.password_hash = generate_password_hash(password)
+    user.must_change_password = False
     db.session.commit()
     flash(
         f"Password updated for {user.username}. "

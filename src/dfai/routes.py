@@ -65,7 +65,12 @@ def _parse_conversation_id(value, required=False):
 @bp.route("/login", methods=["GET", "POST"])
 def login():
     if current_user.is_authenticated:
-        return redirect(url_for("bp.index"))
+        destination = (
+            url_for("bp.change_password")
+            if current_user.must_change_password
+            else url_for("bp.index")
+        )
+        return redirect(destination)
 
     next_url = request.form.get("next") or request.args.get("next", "")
 
@@ -91,12 +96,47 @@ def login():
             login_user(user, remember=False, fresh=True)
             session.permanent = True
 
+            if user.must_change_password:
+                return redirect(url_for("bp.change_password"))
+
             if _is_safe_redirect_target(next_url):
                 return redirect(next_url)
 
             return redirect(url_for("bp.index"))
 
     return render_template("login.html", next_url=next_url)
+
+
+@bp.route("/change-password", methods=["GET", "POST"])
+@login_required
+def change_password():
+    """Allow every signed-in user to change their password."""
+    forced_change = current_user.must_change_password
+
+    if request.method == "POST":
+        current_password = request.form.get("current_password") or ""
+        new_password = request.form.get("new_password") or ""
+        confirm_password = request.form.get("confirm_password") or ""
+
+        if not forced_change and not check_password_hash(
+            current_user.password_hash, current_password
+        ):
+            flash("The current password is incorrect.", "error")
+        elif len(new_password) < 12:
+            flash("The new password must contain at least 12 characters.", "error")
+        elif new_password != confirm_password:
+            flash("The new passwords do not match.", "error")
+        elif check_password_hash(current_user.password_hash, new_password):
+            flash("Choose a password different from your current password.", "error")
+        else:
+            current_user.password_hash = generate_password_hash(new_password)
+            current_user.must_change_password = False
+            db.session.commit()
+            session.permanent = True
+            flash("Password updated successfully.", "success")
+            return redirect(url_for("bp.index"))
+
+    return render_template("change_password.html", forced_change=forced_change)
 
 
 @bp.route("/logout", methods=["POST"])

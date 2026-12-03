@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="theme-color" content="#07100b" />
+        <title>dfai // Application Configuration</title>
+        <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='style.css') }}" />
+    </head>
+    <body>
+        <div class="admin-shell">
+            <header class="topbar admin-topbar">
+                <a class="brand" href="{{ url_for('bp.index') }}" aria-label="dfai home">
+                    <span class="brand__wordmark">dfai<span>//</span></span>
+                </a>
+                <div class="topbar__session">
+                    <span class="status-indicator" aria-hidden="true"></span>
+                    <span>ADMIN SESSION</span>
+                    <span class="topbar__separator">/</span>
+                    <span class="topbar__user">{{ current_user.username }}</span>
+                </div>
+                <nav class="topbar__actions" aria-label="Administration navigation">
+                    <a class="button button--quiet" href="{{ url_for('bp.change_password') }}">CHANGE PASSWORD</a>
+                    <a class="button button--quiet" href="{{ url_for('admin.users') }}">USER MANAGEMENT</a>
+                    <a class="button button--quiet" href="{{ url_for('bp.index') }}">BACK TO CHAT</a>
+                    <form class="logout-form" method="post" action="{{ url_for('bp.logout') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                        <button class="button button--outline" type="submit">SIGN OUT</button>
+                    </form>
+                </nav>
+            </header>
+
+            <main class="admin-main">
+                <section class="admin-intro">
+                    <div>
+                        <p class="eyebrow"><span class="eyebrow__marker"></span> SYSTEM CONTROL / CONFIGURATION</p>
+                        <h1>Application <span>configuration.</span></h1>
+                        <p class="intro-panel__description">Configure the inference provider and its connection settings.</p>
+                    </div>
+                    <div class="admin-intro__badge">
+                        <span class="admin-intro__badge-label">RUNTIME SETTINGS</span>
+                        <strong>dfai</strong>
+                        <span class="session-card__signal"><span></span> ADMINISTRATOR</span>
+                    </div>
+                </section>
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        <div class="flash-stack" aria-live="polite">
+                            {% for category, message in messages %}
+                                <p class="flash-message flash-message--{{ category }}" role="alert">{{ message }}</p>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+
+                <section class="admin-panel" aria-labelledby="provider-heading">
+                    <div class="admin-panel__heading">
+                        <span class="section-number">01</span>
+                        <div>
+                            <p class="micro-label">INFERENCE</p>
+                            <h2 id="provider-heading">Provider settings</h2>
+                        </div>
+                    </div>
+                    <form class="admin-form" method="post" action="{{ url_for('admin.settings') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                        <div class="form-field">
+                            <label for="INFERENCE_PROVIDER">INFERENCE PROVIDER</label>
+                            <select id="INFERENCE_PROVIDER" name="INFERENCE_PROVIDER">
+                                <option value="canned" {% if settings.get('INFERENCE_PROVIDER', 'canned') == 'canned' %}selected{% endif %}>CANNED RESPONSES</option>
+                                <option value="ollama" {% if settings.get('INFERENCE_PROVIDER') == 'ollama' %}selected{% endif %}>OLLAMA</option>
+                                <option value="oci" {% if settings.get('INFERENCE_PROVIDER') == 'oci' %}selected{% endif %}>ORACLE CLOUD INFRASTRUCTURE</option>
+                            </select>
+                        </div>
+
+                        <h3>Ollama</h3>
+                        <div class="form-field">
+                            <label for="OLLAMA_BASE_URL">BASE URL</label>
+                            <input id="OLLAMA_BASE_URL" name="OLLAMA_BASE_URL" type="url" value="{{ settings.get('OLLAMA_BASE_URL', 'http://localhost:11434') }}" maxlength="500" />
+                        </div>
+                        <div class="form-field">
+                            <label for="OLLAMA_MODEL">MODEL</label>
+                            <input id="OLLAMA_MODEL" name="OLLAMA_MODEL" type="text" value="{{ settings.get('OLLAMA_MODEL', 'gemma4:12b') }}" maxlength="200" />
+                        </div>
+                        <div class="form-field">
+                            <label for="OLLAMA_TIMEOUT">REQUEST TIMEOUT (SECONDS)</label>
+                            <input id="OLLAMA_TIMEOUT" name="OLLAMA_TIMEOUT" type="number" min="1" max="3600" value="{{ settings.get('OLLAMA_TIMEOUT', '300') }}" required />
+                        </div>
+
+                        <h3>OCI Generative AI</h3>
+                        <div class="form-field">
+                            <label for="config_ai">OCI SDK CONFIG FILE</label>
+                            <input id="config_ai" name="config_ai" type="text" value="{{ settings.get('config_ai', '') }}" maxlength="1000" placeholder="Path to your OCI config file" />
+                        </div>
+                        <div class="form-field">
+                            <label for="compartment_id">COMPARTMENT OCID</label>
+                            <input id="compartment_id" name="compartment_id" type="text" value="{{ settings.get('compartment_id', '') }}" maxlength="500" />
+                        </div>
+                        <div class="form-field">
+                            <label for="endpoint">INFERENCE ENDPOINT</label>
+                            <input id="endpoint" name="endpoint" type="url" value="{{ settings.get('endpoint', '') }}" maxlength="500" placeholder="https://inference.generativeai..." />
+                        </div>
+                        <div class="form-field">
+                            <label for="model_id">MODEL OCID</label>
+                            <input id="model_id" name="model_id" type="text" value="{{ settings.get('model_id', '') }}" maxlength="500" />
+                        </div>
+
+                        <h3>Canned responses</h3>
+                        <div class="form-field">
+                            <label for="CANNED_RESPONSE_FILE">RESPONSE FILE (OPTIONAL)</label>
+                            <input id="CANNED_RESPONSE_FILE" name="CANNED_RESPONSE_FILE" type="text" value="{{ settings.get('CANNED_RESPONSE_FILE', '') }}" maxlength="1000" placeholder="Leave blank to use the packaged default" />
+                        </div>
+                        <p class="panel-footnote">Source-checkout development settings are stored under the workspace instance directory; installed deployments use the platform configuration directory. Environment variables take precedence over values saved here.</p>
+                        <button class="button button--outline" type="submit">SAVE CONFIGURATION</button>
+                    </form>
+                </section>
+            </main>
+
+            <footer class="app-footer admin-footer">
+                <span>dfai <span class="footer-slash">//</span> APPLICATION CONFIGURATION</span>
+                <span>ADMINISTRATIVE AREA</span>
+            </footer>
+        </div>
+    </body>
+</html>

@@ -45,6 +45,12 @@ class User(UserMixin, db.Model):
         nullable=False,
     )
 
+    must_change_password: Mapped[bool] = mapped_column(
+        default=False,
+        server_default="0",
+        nullable=False,
+    )
+
     role: Mapped[str] = mapped_column(
         String(20),
         default="user",

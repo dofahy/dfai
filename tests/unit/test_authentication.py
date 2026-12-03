@@ -387,3 +387,77 @@ def test_session_cookie_security_attributes(security_client):
         assert sess.permanent is True
 
     assert security_client.application.permanent_session_lifetime == timedelta(hours=12)
+
+
+def test_regular_user_can_change_password_from_account_page(security_app):
+    client = security_app.test_client()
+    sign_in(client)
+
+    page = client.get("/change-password")
+    assert page.status_code == 200
+    assert b'name="current_password"' in page.data
+
+    csrf_token = get_csrf_token(page)
+    response = client.post(
+        "/change-password",
+        data={
+            "csrf_token": csrf_token,
+            "current_password": "correct-password",
+            "new_password": "replacement-password-2026",
+            "confirm_password": "replacement-password-2026",
+        },
+    )
+
+    assert response.status_code == 302
+    with security_app.app_context():
+        user = db.session.get(User, security_app.config["ACTIVE_USER_ID"])
+        assert check_password_hash(user.password_hash, "replacement-password-2026")
+        assert user.must_change_password is False
+
+
+def test_forced_password_change_does_not_request_temporary_password(security_app):
+    with security_app.app_context():
+        user = db.session.get(User, security_app.config["ACTIVE_USER_ID"])
+        user.must_change_password = True
+        user.password_hash = generate_password_hash("temporary-password")
+        db.session.commit()
+
+    client = security_app.test_client()
+    login_response = sign_in(
+        client,
+        username="auth-user",
+        password="temporary-password",
+    )
+    assert login_response.status_code == 302
+
+    page = client.get("/change-password")
+    assert page.status_code == 200
+    assert b'name="current_password"' not in page.data
+
+    response = client.post(
+        "/change-password",
+        data={
+            "csrf_token": get_csrf_token(page),
+            "new_password": "replacement-password-2026",
+            "confirm_password": "replacement-password-2026",
+        },
+    )
+
+    assert response.status_code == 302
+    with security_app.app_context():
+        user = db.session.get(User, security_app.config["ACTIVE_USER_ID"])
+        assert check_password_hash(user.password_hash, "replacement-password-2026")
+        assert user.must_change_password is False
+
+
+def test_unauthenticated_browser_logout_redirects_to_login(security_client):
+    login_page = security_client.get("/login")
+    csrf_token = get_csrf_token(login_page)
+
+    response = security_client.post(
+        "/logout",
+        headers={"Accept": "text/html", "X-CSRFToken": csrf_token},
+    )
+
+    assert response.status_code == 302
+    assert "/login" in response.headers["Location"]

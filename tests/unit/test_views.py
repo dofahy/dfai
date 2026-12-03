@@ -1,5 +1,6 @@
 from unittest.mock import patch
 
+import pytest
 from sqlalchemy import select
 
 from dfai.extensions import db
@@ -16,12 +17,11 @@ def test_fetch_and_summarise_without_url():
     assert result == "No URL provided."
 
 
-def test_fetch_and_summarise_success():
-    """Retrieved webpage content should be summarised."""
+@pytest.mark.parametrize("url", ["http://example.com", "https://example.com"])
+def test_fetch_and_summarise_success(url):
+    """HTTP and HTTPS webpage content should be summarised."""
 
     from dfai.views import fetch_and_summarise
-
-    url = "https://example.com"
 
     with (
         patch(

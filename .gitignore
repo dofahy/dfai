@@ -12,7 +12,13 @@ dfai.conf
 dfai_key.pem
 oci-key.pem
 *.log
-
 .coverage
-instance/*.sqlite3
-instance/*.sqlite3-*
+
+# Build outputs
+dist/
+build/
+*.egg-info/
+
+# Local development configuration
+config/
+instance/

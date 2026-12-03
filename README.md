@@ -6,12 +6,6 @@ It uses session based authentication with authorisation roles for user and admin
 Admin accounts can access the admin panel for user management.
 It has web scrape functionality, to improve the response of the LLM.
 
-The app existed in 2024 as a very simple tool used to provide an interface for 
-OCI hosted inference models.
-In 2025 it was no longer needed and gathered dust until late 2026.
-In 2026, I upgraded it with authentication and a new UI. I did this over a weekend 
-with free version of ChatGPT doing most of the lifting.
-
 Screenshot of late 2026 version and admin panel:
 
 ![dfai-v2 Screenshot](docs/dfai-v2.jpg)
@@ -25,155 +19,145 @@ Screenshot of 2024 version:
 ![dfai Screenshot](docs/dfai.jpg)
 *Caption: dfai (Dark Theme)*
 
-## Running the Application
+## Install and run
 
-dfai uses uv for Python version management, virtual environments and dependency management.
+dfai supports Python 3.13 and newer. Install the released wheel with `uv`:
 
-### Prerequisites
+```bash
+uv tool install ./dist/dfai-2.1.0-py3-none-any.whl
+dfai
+```
 
-Install uv if it is not already available:
+Or install from a source checkout:
 
-`curl -LsSf https://astral.sh/uv/install.sh | sh`
+```bash
+uv tool install .
+dfai
+```
 
-Verify the installation:
+For a local development environment, install the development dependencies and run dfai from the source checkout:
 
-`uv --version`
+```bash
+uv sync --group dev
+uv run dev
+```
 
-### Initial Setup
+A source checkout defaults to development mode. Its database, configuration JSON and Flask secret key are stored under the workspace's `instance/` directory. This keeps local development data and sessions separate from the installed application's per-user data. Set `DFAI_ENV=production` when deliberately running a source checkout against the installed application's platformdirs data and configuration locations.
 
-From the project root directory (where pyproject.toml is located):
+The default listener is `127.0.0.1:5000`. Override it at launch with:
 
-Install the Python version specified by the project, if necessary
-`uv python install 3.14`
+```bash
+dfai --host 0.0.0.0 --port 5000
+```
 
-Create the virtual environment and install dependencies
-`uv sync --locked`
 
-Run Python commands through uv:
+## HTTP and API responses
 
-`uv run python -m dfai.app`
+Web content URLs may use either `http://` or `https://`. Browser page requests redirect unauthenticated users to the login page. The conversation API routes (`/clear_memory`, `/view_log`, `/delete_log`, `/archive_log`, `/list_archives` and `/unarchive_log`) return JSON authentication errors with HTTP `401`; JSON/fetch requests to the chat page negotiate the same response without changing the existing endpoint URLs.
 
-Alternatively, activate the virtual environment:
+Only expose the service on a network after configuring authentication, a production secret key, TLS termination, and a production WSGI server. The built-in Flask server is intended for local development.
 
-`source .venv/bin/activate`
+## First launch and administrator account
 
-Once activated, commands can be executed directly:
+On first launch dfai creates its database, applies the bundled database migrations, and seeds an administrator account when the database contains no users. The generated one-time password is printed to the console that launched `dfai` (Linux terminal, Windows Command Prompt/PowerShell, or macOS Terminal). Sign in with:
 
-`python -m dfai.app`
+- Username: `admin`
+- Email: `admin@localhost`
+- Password: the generated value printed at first launch
 
-Testing example:
+The initial administrator must change this password before accessing the application. Accounts provisioned by an administrator also require a password change on first sign-in.
 
-`uv run pytest tests/integration/test_canned_provider.py -v`
-`uv run pytest --cov=dfai --cov-report=term-missing`
+## Application configuration and data locations
 
-### Development Tools
+Installed application data uses the per-user directories supplied by `platformdirs`:
 
-Run tests:
-`uv run pytest`
+- Development source checkout: `instance/dfai-dev.sqlite3`, `instance/config.json` and `instance/secret.key` in the workspace.
+- Installed application: the operating-system user configuration directory, under `dfai/config.json`, and the user data directory, under `dfai/dfai.sqlite3`. The Flask secret key is stored as `secret.key` in the user configuration directory.
+- For an installed wheel, set `DFAI_LEGACY_DATABASE` to the absolute path of an old SQLite file before first launch to migrate it.
 
-Run Ruff linting:
-`uv run ruff check`
+Typical locations are `~/.config/dfai` and `~/.local/share/dfai` on Linux, `~/Library/Application Support/dfai` on macOS, and the roaming/local application data directories on Windows.
 
-Run Ruff formatting:
-`uv run ruff format`
+After signing in as an administrator, use **ADMIN > APP CONFIG** to configure the inference provider. Ollama settings include the base URL, model and timeout. OCI settings include the SDK config-file path, compartment OCID, inference endpoint and model OCID.
 
-Run pre-commit against all files:
-`uv run pre-commit run --all-files`
+The default provider is `canned`, which does not require an external inference service.
 
-### Managing Dependencies
+### Configuration precedence
 
-Add an application dependency: `uv add package-name`
+Settings are loaded in this order, with later sources taking precedence:
 
-Add a development dependency: `uv add --dev package-name`
+1. Built-in defaults.
+2. Optional developer dotenv files at the source checkout root (`.env`) or `config/.env`.
+3. The active runtime's `config.json` file (workspace `instance/` in development, platformdirs in installed use).
+4. Process environment variables.
 
-Remove a dependency: `uv remove package-name`
+The admin settings page writes application settings to `config.json`, allowing administrators to override developer dotenv defaults. Process environment variables remain authoritative for deployments. `SECRET_KEY` can be supplied through the environment; otherwise dfai creates a persistent random key with restrictive file permissions where supported.
 
-Commit changes to both `pyproject.toml` and `uv.lock` when dependencies are modified.
+## Developer workflow
 
-### Working Behind a Proxy
+Clone the repository and run:
 
-If access to the Python package index requires a proxy, configure the proxy environment variables before synchronising dependencies:
+```bash
+uv python install 3.14
+uv sync --group dev
+uv run pytest
+uv run ruff check
+uv run ruff format --check
+```
 
-export HTTP_PROXY="http://proxy-server:port"
-export HTTPS_PROXY="http://proxy-server:port"
+Copy `src/dfai/data/env_template.env` to `.env` to start with the supplied example.
 
-If a corporate proxy uses a certificate authority already trusted by the operating system, uv can use the system certificate store:
+### Database migrations
 
-uv sync --locked --system-certs
+Migrations are bundled inside `src/dfai/migrations`, so they are available in installed distributions. When changing SQLAlchemy models, create a migration from the source checkout:
 
-### DB:
+```bash
+uv run flask --app dfai.app db migrate -m "Describe database changes"
+uv run flask --app dfai.app db upgrade
+uv run flask --app dfai.app db current
+```
 
-sqlite3 instance/dfai.sqlite3
+### Build release artifacts
 
-For a fresh installation, apply the existing database migrations before creating the initial user.
+Build the wheel and source distribution:
 
-1. Initialise the database schema
+```bash
+uv build
+```
 
-`uv run flask --app 'dfai.app' db upgrade`
+The artifacts are written to `dist/`. Install a locally built wheel for testing with:
 
-2. Create the initial user
+```bash
+uv tool install --force ./dist/dfai-2.1.0-py3-none-any.whl
+```
 
-`uv run flask --app 'dfai.app' create-user`
+To publish a GitHub release, push a version tag. The release workflow installs Python 3.13, runs Ruff and pytest, builds the wheel and source distribution, and attaches both artifacts to the GitHub release:
 
-The command interactively requests a username, email address and password. Passwords are securely hashed before storage.
-
-3. Assign administrator privileges
-
-`uv run flask --app 'dfai.app' set-user-role <username> admin`
-
-### DB migrations
-
-Generate a migration
-
-After modifying SQLAlchemy models, generate a migration revision:
-
-`uv run flask --app dfai.app db migrate -m "Describe database changes"`
-
-Review the generated migration script before applying it.
-
-Apply migrations
-
-`uv run flask --app dfai.app db upgrade`
-
-Check the current migration revision
-
-`uv run flask --app dfai.app db current`
+```bash
+git tag v2.1.0
+git push origin v2.1.0
+```
 
 ### OCI setup
 
-To use the OCI AI Service:
- - Sign up for OCI free tier.
-  - https://www.oracle.com/cloud/free/
- - Generate an oci-key.pem pair in the app folder.
-    ```
+To use OCI Generative AI:
+
+1. Create an OCI account and configure an API key for the OCI user.
+2. Create an OCI SDK config file and store the private key securely outside the source tree.
+```
     openssl genrsa -out oci-key.pem 2048
     openssl rsa -pubout -in oci-key.pem -out oci-key_pub.pem
     Or
     ssh-keygen -f oci-key.pem -e -m PEM > oci-key_pub.pem
     ```
     - Upload oci-key_pub.pem to your OCI user’s API Keys.
+3. Enter the config-file path, compartment OCID, endpoint and model OCID in the admin application configuration page.
 
-Create a config file, for example dfai.conf, using your tenancy information:
-```
-[DEFAULT]
-user=
-fingerprint=
-tenancy=
-region=
-key_file=oci-key.pem
-```
-
-Create a `.env` file using the `docs/env_template.txt` file.
-
-More information about OCI configuration:
-
-https://docs.oracle.com/en-us/iaas/Content/API/Concepts/sdkconfig.htm
+See the [OCI SDK configuration documentation](https://docs.oracle.com/en-us/iaas/Content/API/Concepts/sdkconfig.htm).
 
 ## Contributing
 
-If you'd like to contribute to this project, please fork the repository and submit a pull request.
-You can also report any issues or suggest new features by creating an issue in the repository.
+Fork the repository and submit a pull request, or report issues through the project's issue tracker.
 
 ## License
 
-This project is licensed under the Apache 2 License. See the LICENSE file for more information.
+Apache License 2.0. See `LICENSE` for details.

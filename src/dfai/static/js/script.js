@@ -1,10 +1,22 @@
 const textarea = document.getElementById("input");
 
-const CONVERSATION_KEY = "dfai_conversation_id";
+// Conversation IDs are scoped to the signed-in user. This prevents a second
+// account in the same browser from reusing another account's conversation ID.
+const CONVERSATION_KEY = `dfai_conversation_id:${document.body.dataset.userId || "default"}`;
 
 function getConversationId() {
   const value = localStorage.getItem(CONVERSATION_KEY);
-  return value ? Number(value) : null;
+  if (!value) {
+    return null;
+  }
+
+  const conversationId = Number(value);
+  if (!Number.isSafeInteger(conversationId) || conversationId <= 0) {
+    localStorage.removeItem(CONVERSATION_KEY);
+    return null;
+  }
+
+  return conversationId;
 }
 
 function setConversationId(id) {
@@ -46,7 +58,9 @@ async function postJson(url, payload = {}) {
   }
 
   if (!response.ok) {
-    throw new Error(data.error || "Request failed.");
+    const error = new Error(data.error || "Request failed.");
+    error.status = response.status;
+    throw error;
   }
 
   return data;
@@ -87,7 +101,18 @@ async function sendMessage() {
   output.textContent = "Processing request...";
 
   try {
-    const data = await postJson("/", payload);
+    let data;
+    try {
+      data = await postJson("/", payload);
+    } catch (error) {
+      // A stale localStorage ID can remain after a database reset, restore or
+      // account switch. Discard it and retry once as a new conversation.
+      if (error.status !== 404 || error.message !== "Conversation not found") {
+        throw error;
+      }
+      setConversationId(null);
+      data = await postJson("/", { ...payload, conversation_id: null });
+    }
 
     setConversationId(data.conversation_id);
     output.textContent = data.response;
@@ -196,7 +221,7 @@ viewLogButton.addEventListener("click", async () => {
   try {
     const response = await fetch(
       `/view_log?conversation_id=${encodeURIComponent(conversationId)}`,
-      { headers: { Accept: "text/plain" } }
+      { headers: { Accept: "application/json, text/plain;q=0.9" } }
     );
 
     if (response.status === 401 || (response.redirected && response.url.includes("/login"))) {

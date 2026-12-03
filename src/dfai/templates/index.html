@@ -5,7 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta name="csrf-token" content="{{ csrf_token() }}" />
         <meta name="theme-color" content="#07100b" />
-        <title>DFAI // Secure Chat Workspace</title>
+        <title>dfai // Secure Chat Workspace</title>
         <link
             rel="icon"
             type="image/svg+xml"
@@ -23,10 +23,10 @@
         />
     </head>
 
-    <body>
+    <body data-user-id="{{ current_user.id }}">
         <div class="app-shell" id="app-shell">
             <header class="topbar">
-                <a class="brand" href="{{ url_for('bp.index') }}" aria-label="DFAI home">
+                <a class="brand" href="{{ url_for('bp.index') }}" aria-label="dfai home">
                     <!-- <span class="brand__mark" aria-hidden="true"><span></span></span> -->
                     <span class="brand__wordmark">dfai<span>//</span></span>
                 </a>
@@ -44,6 +44,7 @@
                             <span aria-hidden="true">⌘</span> ADMIN
                         </a>
                     {% endif %}
+                    <a class="button button--quiet" href="{{ url_for('bp.change_password') }}">CHANGE PASSWORD</a>
                     <button id="view-log-button" class="button button--quiet" type="button" aria-controls="log-drawer" aria-expanded="false">
                         <span aria-hidden="true">▤</span> HISTORY
                     </button>
@@ -82,7 +83,7 @@
                         </div>
                         <div class="session-card__foot">
                             <span>AUTHENTICATED SESSION</span>
-                            <span>DFAI / 01</span>
+                            <span>dfai / 01</span>
                         </div>
                     </div>
                 </section> -->
@@ -161,7 +162,7 @@
             </main>
 
             <footer class="app-footer">
-                <span>DFAI <span class="footer-slash">//</span> PRIVATE WORKSPACE</span>
+                <span>dfai <span class="footer-slash">//</span> PRIVATE WORKSPACE</span>
                 <span>&copy; 2025 Donal Fahy</span>
             </footer>
         </div>
@@ -233,7 +234,7 @@
         </div>
 
         <script
-            src="{{ url_for('static', filename='js/script.js') }}"
+            src="{{ url_for('static', filename='js/script.js', v='20261203-1') }}"
             defer
         ></script>
     </body>

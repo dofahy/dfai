@@ -1,65 +1,217 @@
-# app.py
+"""Flask application factory and runtime initialisation."""
+
+from __future__ import annotations
 
 import logging
 import secrets
+import sqlite3
+from contextlib import closing
 from datetime import timedelta
 from pathlib import Path
+from typing import Any
 
+import click
 from flask import Flask, jsonify, redirect, request, url_for
+from flask_login import current_user
+from flask_migrate import upgrade
 from flask_wtf.csrf import CSRFError
+from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
+from werkzeug.security import generate_password_hash
 
-from dfai.config import config, production
+from dfai.config import (
+    DATA_DIR,
+    MIGRATIONS_DIR,
+    PROJECT_ROOT,
+    get_runtime_config_dir,
+    get_secret_key,
+    is_development_mode,
+    load_settings,
+)
 from dfai.extensions import csrf, db, login_manager, migrate
 
+API_ENDPOINTS = frozenset(
+    {
+        "bp.clear_memory",
+        "bp.view_log",
+        "bp.delete_log",
+        "bp.archive_log",
+        "bp.list_archives",
+        "bp.unarchive_log",
+    }
+)
 
-def create_app(test_config=None):
-    instance_path = Path(__file__).resolve().parents[2] / "instance"
+
+def _accepts_json() -> bool:
+    """Identify API endpoints and fetch callers that require JSON errors."""
+    if request.endpoint in API_ENDPOINTS:
+        return True
+    if request.endpoint == "bp.logout":
+        # Ordinary browser form submissions prefer text/html. Test clients,
+        # scripts and API consumers commonly omit Accept or send */*.
+        return (
+            request.accept_mimetypes["application/json"]
+            >= request.accept_mimetypes["text/html"]
+        )
+    if request.is_json or request.headers.get("X-Requested-With") == "XMLHttpRequest":
+        return True
+    return (
+        request.accept_mimetypes["application/json"]
+        > request.accept_mimetypes["text/html"]
+    )
+
+
+def seed_default_admin() -> str | None:
+    """Create the initial administrator when the database has no users."""
+    from dfai.models import User
+
+    if db.session.scalar(select(func.count(User.id))) > 0:
+        return None
+
+    password = secrets.token_urlsafe(24)
+    administrator = User(
+        username="admin",
+        email="admin@localhost",
+        password_hash=generate_password_hash(password),
+        role="admin",
+        is_active=True,
+        must_change_password=True,
+    )
+    db.session.add(administrator)
+    try:
+        db.session.commit()
+    except IntegrityError:
+        # Another process may have completed first-run setup concurrently.
+        db.session.rollback()
+        return None
+    return password
+
+
+def migrate_legacy_database(legacy_path: Path, destination_path: Path) -> bool:
+    """Copy the old project-local SQLite database without modifying its source."""
+    if destination_path.exists() or not legacy_path.is_file():
+        return False
+
+    destination_path.parent.mkdir(parents=True, exist_ok=True)
+    temporary_path = destination_path.with_name(
+        f".{destination_path.name}.migration-tmp"
+    )
+    temporary_path.unlink(missing_ok=True)
+
+    try:
+        with (
+            closing(sqlite3.connect(legacy_path)) as source,
+            closing(sqlite3.connect(temporary_path)) as destination,
+        ):
+            source.backup(destination)
+        try:
+            temporary_path.chmod(0o600)
+        except OSError:
+            # Windows uses ACLs rather than POSIX file mode permissions.
+            pass
+        if destination_path.exists():
+            temporary_path.unlink(missing_ok=True)
+            return False
+        temporary_path.replace(destination_path)
+    except sqlite3.Error as exc:
+        temporary_path.unlink(missing_ok=True)
+        raise RuntimeError(
+            f"Unable to migrate the existing dfai database from {legacy_path}"
+        ) from exc
+
+    return True
+
+
+def initialise_database(app: Flask, *, show_bootstrap_password: bool = True) -> None:
+    """Apply packaged migrations and provision the initial administrator."""
+    with app.app_context():
+        upgrade(directory=str(MIGRATIONS_DIR))
+        password = seed_default_admin()
+        if password and show_bootstrap_password:
+            click.echo("")
+            click.echo("dfai first-run administrator account created")
+            click.echo("Username: admin")
+            click.echo("Email:    admin@localhost")
+            click.echo(f"Password: {password}")
+            click.echo("Sign in and change this password immediately.")
+            click.echo("This password will not be displayed again.")
+            click.echo("")
+
+
+def create_app(test_config: dict[str, Any] | None = None) -> Flask:
+    settings = load_settings()
+    from dfai.config import ensure_private_directory
+
+    development_mode = is_development_mode(settings)
+    config_dir = get_runtime_config_dir(settings)
+    ensure_private_directory(config_dir)
+
+    if development_mode:
+        # Never let a source-checkout developer database share the installed
+        # application's ~/.local/share database.
+        instance_path = config_dir
+        default_database = instance_path / "dfai-dev.sqlite3"
+        legacy_default = instance_path / "dfai.sqlite3"
+        runtime_environment = "development"
+    else:
+        ensure_private_directory(DATA_DIR)
+        instance_path = DATA_DIR / "instance"
+        default_database = DATA_DIR / "dfai.sqlite3"
+        legacy_default = PROJECT_ROOT / "instance" / "dfai.sqlite3"
+        runtime_environment = "production"
+
+    ensure_private_directory(instance_path)
+    default_database_uri = f"sqlite:///{default_database.as_posix()}"
+    database_uri = settings.get("SQLALCHEMY_DATABASE_URI") or default_database_uri
+
+    # Migrate the original project-local database into the appropriate isolated
+    # destination. Explicit custom database URIs are never copied over.
+    if database_uri == default_database_uri:
+        legacy_database_setting = settings.get("DFAI_LEGACY_DATABASE")
+        if legacy_database_setting:
+            legacy_database = Path(str(legacy_database_setting)).expanduser()
+            if not legacy_database.is_absolute():
+                legacy_database = PROJECT_ROOT / legacy_database
+        else:
+            legacy_database = legacy_default
+        if migrate_legacy_database(legacy_database, default_database):
+            logging.getLogger(__name__).info(
+                "Migrated existing dfai database to %s", default_database
+            )
 
     app = Flask(
         __name__,
         instance_path=str(instance_path),
         instance_relative_config=True,
     )
-
     app.config.from_mapping(
-        SECRET_KEY=config.get("SECRET_KEY"),
-        SQLALCHEMY_DATABASE_URI=(
-            config.get("SQLALCHEMY_DATABASE_URI") or "sqlite:///dfai.sqlite3"
-        ),
+        SECRET_KEY=get_secret_key(settings),
+        SQLALCHEMY_DATABASE_URI=database_uri,
         SQLALCHEMY_TRACK_MODIFICATIONS=False,
         SESSION_COOKIE_HTTPONLY=True,
-        SESSION_COOKIE_SECURE=production,
+        SESSION_COOKIE_SECURE=str(settings.get("production", "false")).lower()
+        == "true",
         SESSION_COOKIE_SAMESITE="Lax",
         PERMANENT_SESSION_LIFETIME=timedelta(hours=12),
         SESSION_REFRESH_EACH_REQUEST=False,
         WTF_CSRF_ENABLED=True,
-        # Flask-WTF / ItsDangerous expects max_age as integer seconds.
         WTF_CSRF_TIME_LIMIT=12 * 60 * 60,
+        DFAI_HOST=settings.get("DFAI_HOST", "127.0.0.1"),
+        DFAI_PORT=int(settings.get("DFAI_PORT", 5000)),
+        DFAI_DEBUG=str(settings.get("DFAI_DEBUG", "false")).lower() == "true",
+        DFAI_ENV=runtime_environment,
+        DFAI_AUTO_INITIALISE=True,
     )
 
     if test_config is not None:
         app.config.update(test_config)
 
     if not app.config.get("SECRET_KEY"):
-        if production:
-            raise RuntimeError(
-                "SECRET_KEY must be configured when production mode is enabled."
-            )
-
-        app.config["SECRET_KEY"] = secrets.token_hex(32)
-        logging.getLogger(__name__).warning(
-            "SECRET_KEY is not configured; using a temporary development key. "
-            "Set SECRET_KEY in config/.env to preserve sessions across restarts."
-        )
-
-    Path(app.instance_path).mkdir(
-        parents=True,
-        exist_ok=True,
-    )
+        raise RuntimeError("A persistent Flask SECRET_KEY could not be configured.")
 
     db.init_app(app)
 
-    # Ensure all model classes are registered with SQLAlchemy.
+    # Import all models before Flask-Migrate inspects the metadata.
     from dfai.models import User
 
     login_manager.init_app(app)
@@ -68,41 +220,53 @@ def create_app(test_config=None):
     login_manager.login_message_category = "info"
 
     @login_manager.user_loader
-    def load_user(user_id):
+    def load_user(user_id: str) -> User | None:
         try:
             parsed_user_id = int(user_id)
         except TypeError, ValueError:
             return None
 
         user = db.session.get(User, parsed_user_id)
-
         if user is None or not user.is_active:
             return None
-
         return user
 
     @login_manager.unauthorized_handler
     def handle_unauthorised_request():
-        # Only the browser's main page receives an HTML login redirect.
-        # API and fetch() requests receive JSON so callers do not parse a
-        # login page as an API response.
-        is_browser_page = request.path == "/" or request.path.startswith("/admin/")
-        if is_browser_page and request.method == "GET":
-            next_url = request.full_path if request.query_string else request.path
-            return redirect(url_for("bp.login", next=next_url))
+        if _accepts_json():
+            return jsonify({"error": "Authentication required."}), 401
+        next_url = request.full_path if request.query_string else request.path
+        return redirect(url_for("bp.login", next=next_url))
 
-        return jsonify({"error": "Authentication required."}), 401
+    @app.before_request
+    def require_initial_password_change():
+        if not current_user.is_authenticated or not current_user.must_change_password:
+            return None
+
+        allowed_endpoints = {"bp.change_password", "bp.logout", "static"}
+        if request.endpoint in allowed_endpoints:
+            return None
+
+        if _accepts_json():
+            return (
+                jsonify(
+                    {
+                        "error": "Password change required.",
+                        "password_change_required": True,
+                    }
+                ),
+                403,
+            )
+        return redirect(url_for("bp.change_password"))
 
     csrf.init_app(app)
-    migrate.init_app(app, db)
+    migrate.init_app(app, db, directory=str(MIGRATIONS_DIR))
 
     @app.errorhandler(CSRFError)
-    def handle_csrf_error(error):
+    def handle_csrf_error(error: CSRFError):
         message = "CSRF token missing or invalid."
-
-        if request.is_json:
+        if _accepts_json():
             return jsonify({"error": message}), 400
-
         return message, 400
 
     from dfai.admin import admin_bp
@@ -113,14 +277,12 @@ def create_app(test_config=None):
     app.register_blueprint(admin_bp)
     register_commands(app)
 
-    if production:
+    app.extensions["dfai_settings"] = settings
+
+    if app.config.get("DFAI_AUTO_INITIALISE") and not app.testing:
+        initialise_database(app)
+
+    if settings.get("production", "false").strip().lower() == "true":
         logging.getLogger("werkzeug").setLevel(logging.INFO)
 
     return app
-
-
-if __name__ == "__main__":
-    if production:
-        raise RuntimeError("Use a production WSGI server to run the application.")
-
-    create_app().run(host="127.0.0.1", debug=True)

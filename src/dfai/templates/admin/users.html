@@ -4,7 +4,7 @@
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta name="theme-color" content="#07100b" />
-        <title>DFAI // User Administration</title>
+        <title>dfai // User Administration</title>
         <link
             rel="stylesheet"
             type="text/css"
@@ -14,7 +14,7 @@
     <body>
         <div class="admin-shell">
             <header class="topbar admin-topbar">
-                <a class="brand" href="{{ url_for('bp.index') }}" aria-label="DFAI home">
+                <a class="brand" href="{{ url_for('bp.index') }}" aria-label="dfai home">
                     <!-- <span class="brand__mark" aria-hidden="true"><span></span></span> -->
                     <span class="brand__wordmark">dfai<span>//</span></span>
                 </a>
@@ -25,6 +25,8 @@
                     <span class="topbar__user">{{ current_user.username }}</span>
                 </div>
                 <nav class="topbar__actions" aria-label="Administration navigation">
+                    <a class="button button--quiet" href="{{ url_for('bp.change_password') }}">CHANGE PASSWORD</a>
+                    <a class="button button--quiet" href="{{ url_for('admin.settings') }}">APP CONFIG</a>
                     <a class="button button--quiet" href="{{ url_for('bp.index') }}">BACK TO CHAT</a>
                     <form class="logout-form" method="post" action="{{ url_for('bp.logout') }}">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
@@ -192,7 +194,7 @@
             </main>
 
             <footer class="app-footer admin-footer">
-                <span>DFAI <span class="footer-slash">//</span> ACCESS MANAGEMENT</span>
+                <span>dfai <span class="footer-slash">//</span> ACCESS MANAGEMENT</span>
                 <span>ADMINISTRATIVE AREA</span>
             </footer>
         </div>
