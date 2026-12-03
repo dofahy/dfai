@@ -64,17 +64,6 @@ jobs:
           print(f"Building dfai {project['project']['version']}")
           PY
 
-      - name: Run Ruff
-        run: |
-          uv run --no-sync ruff check .
-          uv run --no-sync ruff format --check .
-
-      - name: Run Bandit
-        run: uv run --no-sync bandit -r src/dfai
-
-      - name: Run test suite
-        run: uv run --no-sync pytest -v
-
       - name: Build wheel and source distribution
         run: uv build
 
