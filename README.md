@@ -6,13 +6,10 @@ It uses session based authentication with authorisation roles for user and admin
 Admin accounts can access the admin panel for user management.
 It has web scrape functionality, to improve the response of the LLM.
 
-Screenshot of late 2026 version and admin panel:
+Screenshot of 2026 version:
 
 ![dfai-v2 Screenshot](docs/dfai-v2.jpg)
 *Caption: dfai-v2 (Light Theme)*
-
-![dfai-v2-admin Screenshot](docs/dfai-v2-admin.jpg)
-*Caption: dfai-v2-admin (Dark Theme)*
 
 Screenshot of 2024 version:
 
