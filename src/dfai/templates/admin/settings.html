@@ -5,9 +5,12 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta name="theme-color" content="#07100b" />
         <title>dfai // Application Configuration</title>
-        <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='style.css') }}" />
+        <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/app.css') }}" />
     </head>
     <body>
+        {% if demo_mode %}
+            {% include 'includes/demo_banner.html' %}
+        {% endif %}
         <div class="admin-shell">
             <header class="topbar admin-topbar">
                 <a class="brand" href="{{ url_for('bp.index') }}" aria-label="dfai home">
@@ -15,18 +18,23 @@
                 </a>
                 <div class="topbar__session">
                     <span class="status-indicator" aria-hidden="true"></span>
-                    <span>ADMIN SESSION</span>
+                    <span>{{ 'ADMIN PREVIEW' if demo_mode else 'ADMIN SESSION' }}</span>
                     <span class="topbar__separator">/</span>
                     <span class="topbar__user">{{ current_user.username }}</span>
                 </div>
                 <nav class="topbar__actions" aria-label="Administration navigation">
-                    <a class="button button--quiet" href="{{ url_for('bp.change_password') }}">CHANGE PASSWORD</a>
-                    <a class="button button--quiet" href="{{ url_for('admin.users') }}">USER MANAGEMENT</a>
-                    <a class="button button--quiet" href="{{ url_for('bp.index') }}">BACK TO CHAT</a>
-                    <form class="logout-form" method="post" action="{{ url_for('bp.logout') }}">
-                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-                        <button class="button button--outline" type="submit">SIGN OUT</button>
-                    </form>
+                    {% if demo_mode %}
+                        <a class="button button--quiet" href="{{ url_for('admin.users') }}">USER MANAGEMENT</a>
+                        <a class="button button--quiet" href="{{ url_for('bp.index') }}">BACK TO CHAT</a>
+                    {% else %}
+                        <a class="button button--quiet" href="{{ url_for('bp.change_password') }}">CHANGE PASSWORD</a>
+                        <a class="button button--quiet" href="{{ url_for('admin.users') }}">USER MANAGEMENT</a>
+                        <a class="button button--quiet" href="{{ url_for('bp.index') }}">BACK TO CHAT</a>
+                        <form class="logout-form" method="post" action="{{ url_for('bp.logout') }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                            <button class="button button--outline" type="submit">SIGN OUT</button>
+                        </form>
+                    {% endif %}
                 </nav>
             </header>
 
@@ -35,12 +43,12 @@
                     <div>
                         <p class="eyebrow"><span class="eyebrow__marker"></span> SYSTEM CONTROL / CONFIGURATION</p>
                         <h1>Application <span>configuration.</span></h1>
-                        <p class="intro-panel__description">Configure the inference provider and its connection settings.</p>
+                        <p class="intro-panel__description">Review application configuration and inference-provider settings.</p>
                     </div>
                     <div class="admin-intro__badge">
-                        <span class="admin-intro__badge-label">RUNTIME SETTINGS</span>
+                        <span class="admin-intro__badge-label">{{ 'STATIC PREVIEW' if demo_mode else 'RUNTIME SETTINGS' }}</span>
                         <strong>dfai</strong>
-                        <span class="session-card__signal"><span></span> ADMINISTRATOR</span>
+                        <span class="session-card__signal"><span></span> {{ 'FICTIONAL DATA' if demo_mode else 'ADMINISTRATOR' }}</span>
                     </div>
                 </section>
 
@@ -54,6 +62,25 @@
                     {% endif %}
                 {% endwith %}
 
+                {% if demo_mode %}
+                    <section class="admin-panel demo-overview-panel" aria-labelledby="application-overview-heading">
+                        <div class="admin-panel__heading">
+                            <span class="section-number">00</span>
+                            <div>
+                                <p class="micro-label">APPLICATION CONFIGURATION</p>
+                                <h2 id="application-overview-heading">System overview</h2>
+                            </div>
+                        </div>
+                        <div class="demo-fact-grid">
+                            <div class="demo-fact"><span>APPLICATION</span><strong>{{ demo_application.name }}</strong></div>
+                            <div class="demo-fact"><span>VERSION</span><strong>{{ demo_application.version }}</strong></div>
+                            <div class="demo-fact"><span>ENVIRONMENT</span><strong>{{ demo_application.environment }}</strong></div>
+                            <div class="demo-fact"><span>STATUS</span><strong>{{ demo_application.status }}</strong></div>
+                        </div>
+                        <p class="panel-footnote">This page shows fictional configuration values. No runtime configuration is loaded or exposed by the static build.</p>
+                    </section>
+                {% endif %}
+
                 <section class="admin-panel" aria-labelledby="provider-heading">
                     <div class="admin-panel__heading">
                         <span class="section-number">01</span>
@@ -62,8 +89,13 @@
                             <h2 id="provider-heading">Provider settings</h2>
                         </div>
                     </div>
-                    <form class="admin-form" method="post" action="{{ url_for('admin.settings') }}">
-                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                    <form class="admin-form" {% if demo_mode %}data-demo-form{% else %}method="post" action="{{ url_for('admin.settings') }}"{% endif %}>
+                        {% if not demo_mode %}
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                        {% else %}
+                            <div class="demo-disabled-group" tabindex="0" role="note" data-tooltip="Disabled in demo mode" aria-label="Provider settings are disabled in demo mode">
+                                <fieldset disabled>
+                        {% endif %}
                         <div class="form-field">
                             <label for="INFERENCE_PROVIDER">INFERENCE PROVIDER</label>
                             <select id="INFERENCE_PROVIDER" name="INFERENCE_PROVIDER">
@@ -110,15 +142,61 @@
                             <label for="CANNED_RESPONSE_FILE">RESPONSE FILE (OPTIONAL)</label>
                             <input id="CANNED_RESPONSE_FILE" name="CANNED_RESPONSE_FILE" type="text" value="{{ settings.get('CANNED_RESPONSE_FILE', '') }}" maxlength="1000" placeholder="Leave blank to use the packaged default" />
                         </div>
-                        <p class="panel-footnote">Source-checkout development settings are stored under the workspace instance directory; installed deployments use the platform configuration directory. Environment variables take precedence over values saved here.</p>
-                        <button class="button button--outline" type="submit">SAVE CONFIGURATION</button>
+                        {% if not demo_mode %}
+                            <p class="panel-footnote">Source-checkout development settings are stored under the workspace instance directory; installed deployments use the platform configuration directory. Environment variables take precedence over values saved here.</p>
+                            <button class="button button--outline" type="submit">SAVE CONFIGURATION</button>
+                        {% else %}
+                            <p class="panel-footnote">Example values only. No inference provider is configured or contacted by this static demonstration.</p>
+                            <div class="demo-disabled-action" tabindex="0" role="note" data-tooltip="Disabled in demo mode" aria-label="Save configuration is disabled in demo mode">
+                                <button class="button button--outline" type="button" disabled>SAVE CONFIGURATION</button>
+                            </div>
+                        {% endif %}
+                        {% if demo_mode %}
+                                </fieldset>
+                            </div>
+                        {% endif %}
                     </form>
                 </section>
+
+                {% if demo_mode %}
+                    <div class="admin-layout demo-admin-layout">
+                        <section class="admin-panel" aria-labelledby="database-heading">
+                            <div class="admin-panel__heading">
+                                <span class="section-number">02</span>
+                                <div><p class="micro-label">PERSISTENCE</p><h2 id="database-heading">Database configuration</h2></div>
+                            </div>
+                            <div class="demo-setting-list">
+                                <div><span>DATABASE ENGINE</span><strong>SQLite — not connected</strong></div>
+                                <div><span>DATABASE FILE</span><strong>Unavailable in static hosting</strong></div>
+                                <div><span>CONVERSATION STORAGE</span><strong>Browser localStorage only</strong></div>
+                                <div><span>BACKUP STATUS</span><strong>Not available</strong></div>
+                            </div>
+                            <div class="demo-disabled-action" tabindex="0" role="note" data-tooltip="Disabled in demo mode" aria-label="Export database backup is disabled in demo mode">
+                                <button class="button button--outline" type="button" disabled>EXPORT DATABASE BACKUP</button>
+                            </div>
+                        </section>
+                        <section class="admin-panel" aria-labelledby="security-heading">
+                            <div class="admin-panel__heading">
+                                <span class="section-number">03</span>
+                                <div><p class="micro-label">ACCESS CONTROL</p><h2 id="security-heading">Security settings</h2></div>
+                            </div>
+                            <div class="demo-setting-list">
+                                <div><span>AUTHENTICATION</span><strong>Unavailable — no backend</strong></div>
+                                <div><span>AUTHORISATION</span><strong>Preview navigation only</strong></div>
+                                <div><span>CSRF PROTECTION</span><strong>Not applicable to static pages</strong></div>
+                                <div><span>SESSION MANAGEMENT</span><strong>No authenticated sessions</strong></div>
+                            </div>
+                            <div class="demo-disabled-action" tabindex="0" role="note" data-tooltip="Disabled in demo mode" aria-label="Save security settings is disabled in demo mode">
+                                <button class="button button--outline" type="button" disabled>SAVE SECURITY SETTINGS</button>
+                            </div>
+                        </section>
+                    </div>
+                {% endif %}
             </main>
 
             <footer class="app-footer admin-footer">
-                <span>dfai <span class="footer-slash">//</span> APPLICATION CONFIGURATION</span>
-                <span>ADMINISTRATIVE AREA</span>
+                <span>dfai <span class="footer-slash">//</span> {{ 'ADMIN PREVIEW' if demo_mode else 'APPLICATION CONFIGURATION' }}</span>
+                <span>{{ 'FICTIONAL DATA / NO BACKEND' if demo_mode else 'ADMINISTRATIVE AREA' }}</span>
             </footer>
         </div>
     </body>

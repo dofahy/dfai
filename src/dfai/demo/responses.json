@@ -1,0 +1,42 @@
+[
+  {
+    "id": "welcome",
+    "keywords": ["hello", "hi", "hey", "help", "what can you do", "start"],
+    "response": "Welcome to dfai. This is an interactive preview of the chat workspace. I can demonstrate conversation handling, local history, archiving and the administration interface.\n\nTry asking about authentication, inference providers, configuration or the demo architecture. Responses are built in; no model or server is connected."
+  },
+  {
+    "id": "security",
+    "keywords": ["security", "authentication", "authorisation", "authorization", "jwt", "password", "session", "csrf", "login"],
+    "response": "The full dfai application uses Flask-Login for session-based authentication, role checks for administration and CSRF protection for state-changing requests. Passwords are stored as hashes, and the application supports forced password changes for newly provisioned accounts.\n\nThis public preview has no authentication service. The Admin Preview is openly accessible and its fictional controls are disabled."
+  },
+  {
+    "id": "providers",
+    "keywords": ["provider", "ollama", "oci", "oracle", "inference", "model", "llm", "gemma"],
+    "response": "The full application supports three inference modes: built-in canned responses, a local Ollama endpoint, and Oracle Cloud Infrastructure Generative AI. Administrators configure the active provider in Application Configuration.\n\nThis static preview uses only browser-side canned responses. It does not connect to Ollama, OCI or any external inference endpoint."
+  },
+  {
+    "id": "architecture",
+    "keywords": ["architecture", "flask", "python", "static", "github pages", "javascript", "frontend", "backend"],
+    "response": "dfai is a Python Flask application with a browser-based chat interface. In the full installation, Flask handles authentication, API requests, persistence and inference-provider integration. SQLite stores users and conversations.\n\nThis preview reuses the application interface but replaces the Flask API with a JavaScript provider. GitHub Pages serves static files only, so no Python process or database is required here."
+  },
+  {
+    "id": "history",
+    "keywords": ["history", "conversation", "archive", "archives", "restore", "delete", "thread"],
+    "response": "Conversation history is available from the HISTORY control in the top navigation. In this preview, messages and archives are stored in this browser's localStorage. They are not sent to a server and are not shared with other visitors.\n\nUse NEW THREAD to start another conversation, ARCHIVE to retain the current thread, or open ARCHIVES to restore a previous one."
+  },
+  {
+    "id": "configuration",
+    "keywords": ["configuration", "settings", "admin", "administrator", "user management", "database"],
+    "response": "The Admin Preview contains example application settings, inference-provider configuration, fictional user accounts, database information and security settings. It is intended to show the layout and available management areas.\n\nChanges are disabled because a static website has no trusted backend, database or authenticated administrator session."
+  },
+  {
+    "id": "privacy",
+    "keywords": ["privacy", "localstorage", "local storage", "data", "stored", "browser"],
+    "response": "Demo conversations are stored in localStorage in this browser only. Clearing this browser's site data will remove the local demonstration conversations. The preview does not store a server-side conversation history, and its responses do not use a remote AI service."
+  },
+  {
+    "id": "download",
+    "keywords": ["download", "install", "installation", "release", "github", "full application"],
+    "response": "The full dfai application is distributed through GitHub Releases. Download a release to run dfai with its Flask backend, SQLite persistence, real user authentication, administration and configurable inference providers.\n\nUse the 'Download dfai for full functionality' link in the demonstration banner to open the releases page."
+  }
+]

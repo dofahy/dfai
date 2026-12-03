@@ -1,0 +1,175 @@
+/* Authentication pages share the dfai visual system without workspace controls. */
+
+.auth-page {
+    display: flex;
+    min-height: 100vh;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 20px 24px;
+}
+
+.auth-card {
+    width: min(440px, 100%);
+    padding: clamp(26px, 5vw, 42px);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    background: linear-gradient(155deg, rgba(14, 30, 18, 0.97), rgba(7, 16, 10, 0.98));
+    box-shadow: var(--shadow), inset 0 1px rgba(255, 255, 255, 0.025);
+}
+
+.auth-card--wide {
+    width: min(500px, 100%);
+}
+
+.auth-brand {
+    display: inline-flex;
+    margin-bottom: 34px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 1.65rem;
+    font-weight: 750;
+    letter-spacing: -0.1em;
+}
+
+.auth-brand span,
+.auth-footer span {
+    margin-left: 5px;
+    color: var(--green);
+}
+
+.auth-card .eyebrow {
+    margin-bottom: 10px;
+}
+
+.auth-card h1 {
+    margin: 0;
+    color: var(--text);
+    font-size: clamp(2.2rem, 8vw, 3rem);
+    font-weight: 620;
+    letter-spacing: -0.075em;
+    line-height: 1.08;
+}
+
+.auth-card h1 > span {
+    color: var(--green);
+}
+
+.auth-description {
+    margin: 14px 0 26px;
+    color: var(--text-soft);
+    font-size: 0.88rem;
+    line-height: 1.7;
+}
+
+.auth-form {
+    display: grid;
+    gap: 19px;
+    margin-top: 24px;
+}
+
+.auth-field {
+    display: grid;
+    gap: 8px;
+}
+
+.auth-field label {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+}
+
+.auth-field label span {
+    color: var(--muted-dark);
+    font-size: 0.55rem;
+}
+
+.auth-field input {
+    width: 100%;
+    min-height: 46px;
+    padding: 0.75rem 0.85rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    color: var(--text);
+    background: rgba(3, 10, 5, 0.55);
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.auth-field input:focus {
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px rgba(103, 245, 141, 0.08);
+}
+
+.auth-form .button {
+    min-height: 46px;
+    margin-top: 4px;
+}
+
+.auth-message {
+    margin: 12px 0;
+    padding: 11px 13px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text-soft);
+    background: var(--surface);
+    font-size: 0.78rem;
+}
+
+.auth-message--error,
+.auth-message--danger {
+    border-color: rgba(255, 133, 133, 0.34);
+    color: var(--danger);
+    background: var(--danger-wash);
+}
+
+.auth-message--success {
+    border-color: rgba(103, 245, 141, 0.34);
+    color: var(--green-bright);
+    background: var(--green-wash);
+}
+
+.auth-signout {
+    margin-top: 10px;
+}
+
+.auth-footnote {
+    margin: 24px 0 0;
+    padding-top: 17px;
+    border-top: 1px solid var(--border);
+    color: var(--muted-dark);
+    font-size: 0.68rem;
+    line-height: 1.65;
+}
+
+.auth-back-link {
+    display: inline-block;
+    margin-top: 20px;
+    color: var(--muted);
+    font-size: 0.76rem;
+}
+
+.auth-footer {
+    margin-top: 24px;
+    color: var(--muted-dark);
+    font-family: var(--mono);
+    font-size: 0.58rem;
+    letter-spacing: 0.1em;
+}
+
+@media (max-width: 480px) {
+    .auth-page {
+        justify-content: flex-start;
+        padding-top: 28px;
+    }
+
+    .auth-card {
+        padding: 25px 21px;
+    }
+}

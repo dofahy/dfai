@@ -5,33 +5,36 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta name="theme-color" content="#07100b" />
         <title>dfai // User Administration</title>
-        <link
-            rel="stylesheet"
-            type="text/css"
-            href="{{ url_for('static', filename='style.css') }}"
-        />
+        <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/app.css') }}" />
     </head>
     <body>
+        {% if demo_mode %}
+            {% include 'includes/demo_banner.html' %}
+        {% endif %}
         <div class="admin-shell">
             <header class="topbar admin-topbar">
                 <a class="brand" href="{{ url_for('bp.index') }}" aria-label="dfai home">
-                    <!-- <span class="brand__mark" aria-hidden="true"><span></span></span> -->
                     <span class="brand__wordmark">dfai<span>//</span></span>
                 </a>
                 <div class="topbar__session">
                     <span class="status-indicator" aria-hidden="true"></span>
-                    <span>ADMIN SESSION</span>
+                    <span>{{ 'ADMIN PREVIEW' if demo_mode else 'ADMIN SESSION' }}</span>
                     <span class="topbar__separator">/</span>
                     <span class="topbar__user">{{ current_user.username }}</span>
                 </div>
                 <nav class="topbar__actions" aria-label="Administration navigation">
-                    <a class="button button--quiet" href="{{ url_for('bp.change_password') }}">CHANGE PASSWORD</a>
-                    <a class="button button--quiet" href="{{ url_for('admin.settings') }}">APP CONFIG</a>
-                    <a class="button button--quiet" href="{{ url_for('bp.index') }}">BACK TO CHAT</a>
-                    <form class="logout-form" method="post" action="{{ url_for('bp.logout') }}">
-                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-                        <button class="button button--outline" type="submit">SIGN OUT</button>
-                    </form>
+                    {% if demo_mode %}
+                        <a class="button button--quiet" href="{{ url_for('admin.settings') }}">APP CONFIGURATION</a>
+                        <a class="button button--quiet" href="{{ url_for('bp.index') }}">BACK TO CHAT</a>
+                    {% else %}
+                        <a class="button button--quiet" href="{{ url_for('bp.change_password') }}">CHANGE PASSWORD</a>
+                        <a class="button button--quiet" href="{{ url_for('admin.settings') }}">APP CONFIG</a>
+                        <a class="button button--quiet" href="{{ url_for('bp.index') }}">BACK TO CHAT</a>
+                        <form class="logout-form" method="post" action="{{ url_for('bp.logout') }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                            <button class="button button--outline" type="submit">SIGN OUT</button>
+                        </form>
+                    {% endif %}
                 </nav>
             </header>
 
@@ -40,14 +43,12 @@
                     <div>
                         <p class="eyebrow"><span class="eyebrow__marker"></span> SYSTEM CONTROL / ACCESS MANAGEMENT</p>
                         <h1>User <span>administration.</span></h1>
-                        <p class="intro-panel__description">
-                            Provision accounts, assign access levels and manage account status.
-                        </p>
+                        <p class="intro-panel__description">Provision accounts, assign access levels and manage account status.</p>
                     </div>
                     <div class="admin-intro__badge">
-                        <span class="admin-intro__badge-label">AUTHORISED OPERATOR</span>
+                        <span class="admin-intro__badge-label">{{ 'FICTIONAL DIRECTORY' if demo_mode else 'AUTHORISED OPERATOR' }}</span>
                         <strong>{{ current_user.username }}</strong>
-                        <span class="session-card__signal"><span></span> ADMINISTRATOR</span>
+                        <span class="session-card__signal"><span></span> {{ 'PREVIEW ONLY' if demo_mode else 'ADMINISTRATOR' }}</span>
                     </div>
                 </section>
 
@@ -70,8 +71,13 @@
                                 <h2 id="create-user-heading">Create user</h2>
                             </div>
                         </div>
-                        <form class="admin-form" method="post" action="{{ url_for('admin.create_user') }}">
-                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                        <form class="admin-form" {% if demo_mode %}data-demo-form{% else %}method="post" action="{{ url_for('admin.create_user') }}"{% endif %}>
+                            {% if not demo_mode %}
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                            {% else %}
+                                <div class="demo-disabled-group" tabindex="0" role="note" data-tooltip="Disabled in demo mode" aria-label="Create user is disabled in demo mode">
+                                    <fieldset disabled>
+                            {% endif %}
                             <div class="form-field">
                                 <label for="new-username">USERNAME</label>
                                 <input id="new-username" name="username" type="text" maxlength="80" autocomplete="off" required />
@@ -82,15 +88,7 @@
                             </div>
                             <div class="form-field">
                                 <label for="new-password">TEMPORARY PASSWORD</label>
-                                <input
-                                    id="new-password"
-                                    name="password"
-                                    type="password"
-                                    minlength="12"
-                                    autocomplete="new-password"
-                                    aria-describedby="password-help"
-                                    required
-                                />
+                                <input id="new-password" name="password" type="password" minlength="12" autocomplete="new-password" aria-describedby="password-help" required />
                                 <span id="password-help" class="field-hint">Minimum 12 characters.</span>
                             </div>
                             <div class="form-field">
@@ -101,8 +99,12 @@
                                 </select>
                             </div>
                             <button class="button button--primary button--full" type="submit">CREATE ACCOUNT <span aria-hidden="true">↗</span></button>
+                            {% if demo_mode %}
+                                    </fieldset>
+                                </div>
+                            {% endif %}
                         </form>
-                        <p class="panel-footnote">New accounts are provisioned by an administrator. Public registration is disabled.</p>
+                        <p class="panel-footnote">{{ 'Fictional preview. Account creation is disabled.' if demo_mode else 'New accounts are provisioned by an administrator. Public registration is disabled.' }}</p>
                     </section>
 
                     <section class="admin-panel user-directory-panel" aria-labelledby="user-directory-heading">
@@ -145,9 +147,13 @@
                                                 {% endif %}
                                             </td>
                                             <td data-label="Management" class="user-actions">
+                                                {% if demo_mode %}
+                                                    <div class="demo-disabled-group" tabindex="0" role="note" data-tooltip="Disabled in demo mode" aria-label="User management actions are disabled in demo mode">
+                                                        <fieldset disabled>
+                                                {% endif %}
                                                 <div class="user-action-grid">
-                                                    <form class="management-form" method="post" action="{{ url_for('admin.update_user_role', user_id=user.id) }}">
-                                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                                                    <form class="management-form" {% if not demo_mode %}method="post" action="{{ url_for('admin.update_user_role', user_id=user.id) }}"{% else %}data-demo-form{% endif %}>
+                                                        {% if not demo_mode %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />{% endif %}
                                                         <label for="role-{{ user.id }}">ROLE</label>
                                                         <select id="role-{{ user.id }}" name="role">
                                                             <option value="user" {% if user.role == "user" %}selected{% endif %}>USER</option>
@@ -156,8 +162,8 @@
                                                         <button class="button button--small button--quiet" type="submit">UPDATE</button>
                                                     </form>
 
-                                                    <form class="management-form" method="post" action="{{ url_for('admin.update_user_status', user_id=user.id) }}">
-                                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                                                    <form class="management-form" {% if not demo_mode %}method="post" action="{{ url_for('admin.update_user_status', user_id=user.id) }}"{% else %}data-demo-form{% endif %}>
+                                                        {% if not demo_mode %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />{% endif %}
                                                         {% if user.is_active %}
                                                             <input type="hidden" name="action" value="deactivate" />
                                                             <label>ACCOUNT STATUS</label>
@@ -169,8 +175,8 @@
                                                         {% endif %}
                                                     </form>
 
-                                                    <form class="management-form password-management-form" method="post" action="{{ url_for('admin.reset_user_password', user_id=user.id) }}">
-                                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                                                    <form class="management-form password-management-form" {% if not demo_mode %}method="post" action="{{ url_for('admin.reset_user_password', user_id=user.id) }}"{% else %}data-demo-form{% endif %}>
+                                                        {% if not demo_mode %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />{% endif %}
                                                         <label for="password-{{ user.id }}">SET NEW PASSWORD</label>
                                                         <div class="password-action-row">
                                                             <input id="password-{{ user.id }}" name="password" type="password" minlength="12" autocomplete="new-password" placeholder="12+ characters" required />
@@ -178,6 +184,10 @@
                                                         </div>
                                                     </form>
                                                 </div>
+                                                {% if demo_mode %}
+                                                        </fieldset>
+                                                    </div>
+                                                {% endif %}
                                             </td>
                                         </tr>
                                     {% else %}
@@ -188,14 +198,14 @@
                                 </tbody>
                             </table>
                         </div>
-                        <p class="panel-footnote">Accounts are deactivated rather than deleted, preserving their conversation history.</p>
+                        <p class="panel-footnote">{{ 'All accounts and addresses are fictional. No account data is connected to the public site.' if demo_mode else 'Accounts are deactivated rather than deleted, preserving their conversation history.' }}</p>
                     </section>
                 </div>
             </main>
 
             <footer class="app-footer admin-footer">
-                <span>dfai <span class="footer-slash">//</span> ACCESS MANAGEMENT</span>
-                <span>ADMINISTRATIVE AREA</span>
+                <span>dfai <span class="footer-slash">//</span> {{ 'ADMIN PREVIEW' if demo_mode else 'ACCESS MANAGEMENT' }}</span>
+                <span>{{ 'FICTIONAL DATA / NO AUTHENTICATION' if demo_mode else 'ADMINISTRATIVE AREA' }}</span>
             </footer>
         </div>
     </body>

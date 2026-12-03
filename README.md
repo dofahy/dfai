@@ -141,6 +141,11 @@ Enter the config-file path, compartment OCID, endpoint and model OCID in the adm
 
 See the [OCI SDK configuration documentation](https://docs.oracle.com/en-us/iaas/Content/API/Concepts/sdkconfig.htm).
 
+## Static public demonstration
+
+A backend-free demonstration is available to try the app. It reuses the application interface and styles, with browser-side canned responses and local conversation history. The preview does not provide authentication, SQLite persistence, web-context fetching or live inference.
+
+
 ## Contributing
 
 Fork the repository and submit a pull request, or report issues through the project's issue tracker.

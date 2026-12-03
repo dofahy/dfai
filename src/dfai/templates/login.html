@@ -3,88 +3,39 @@
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="theme-color" content="#07100b" />
         <title>Sign in | dfai</title>
-        <style>
-            :root {
-                color-scheme: light dark;
-                font-family: system-ui, sans-serif;
-            }
-            body {
-                min-height: 100vh;
-                margin: 0;
-                display: grid;
-                place-items: center;
-                background: Canvas;
-                color: CanvasText;
-            }
-            main {
-                width: min(22rem, calc(100% - 3rem));
-                padding: 1.5rem;
-                border: 1px solid color-mix(in srgb, CanvasText 20%, transparent);
-                border-radius: 0.75rem;
-            }
-            h1 {
-                margin-top: 0;
-                text-align: center;
-            }
-            label {
-                display: block;
-                margin: 1rem 0 0.35rem;
-            }
-            input {
-                box-sizing: border-box;
-                width: 100%;
-                padding: 0.7rem;
-                border: 1px solid color-mix(in srgb, CanvasText 35%, transparent);
-                border-radius: 0.35rem;
-                font: inherit;
-            }
-            button {
-                width: 100%;
-                margin-top: 1.25rem;
-                padding: 0.75rem;
-                border: 0;
-                border-radius: 0.35rem;
-                font: inherit;
-                font-weight: 600;
-                cursor: pointer;
-            }
-            .error {
-                color: #b42318;
-            }
-        </style>
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}" />
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}" />
     </head>
-    <body>
-        <main>
-            <h1>dfai sign in</h1>
+    <body class="auth-page">
+        <main class="auth-card">
+            <a class="auth-brand" href="{{ url_for('bp.login') }}" aria-label="dfai sign in">dfai<span>//</span></a>
+            <p class="eyebrow"><span class="eyebrow__marker"></span> PRIVATE INFERENCE INTERFACE</p>
+            <h1>Sign in<span>.</span></h1>
+            <p class="auth-description">Access your dfai workspace using your account credentials.</p>
+
             {% with messages = get_flashed_messages(with_categories=true) %}
                 {% for category, message in messages %}
-                    <p class="{{ category }}" role="alert">{{ message }}</p>
+                    <p class="auth-message auth-message--{{ category }}" role="alert">{{ message }}</p>
                 {% endfor %}
             {% endwith %}
-            <form method="post" action="{{ url_for('bp.login') }}">
+
+            <form class="auth-form" method="post" action="{{ url_for('bp.login') }}">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
                 <input type="hidden" name="next" value="{{ next_url }}" />
-                <label for="username">Username</label>
-                <input
-                    id="username"
-                    name="username"
-                    type="text"
-                    autocomplete="username"
-                    maxlength="80"
-                    required
-                    autofocus
-                />
-                <label for="password">Password</label>
-                <input
-                    id="password"
-                    name="password"
-                    type="password"
-                    autocomplete="current-password"
-                    required
-                />
-                <button type="submit">Sign in</button>
+                <div class="auth-field">
+                    <label for="username">USERNAME</label>
+                    <input id="username" name="username" type="text" autocomplete="username" maxlength="80" required autofocus />
+                </div>
+                <div class="auth-field">
+                    <label for="password">PASSWORD</label>
+                    <input id="password" name="password" type="password" autocomplete="current-password" required />
+                </div>
+                <button class="button button--primary button--full" type="submit">SIGN IN <span aria-hidden="true">↗</span></button>
             </form>
+            <p class="auth-footnote">Authentication is handled by your dfai installation. Never share your credentials.</p>
         </main>
+        <footer class="auth-footer">dfai <span>//</span> SECURE CHAT WORKSPACE</footer>
     </body>
 </html>

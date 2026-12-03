@@ -1,0 +1,402 @@
+/* -------------------------------------------------------------------------- */
+/* dfai interface - dark terminal palette with a restrained Matrix influence */
+/* -------------------------------------------------------------------------- */
+
+:root {
+    color-scheme: dark;
+    --page: #07100b;
+    --page-soft: #0a160e;
+    --surface: rgba(11, 24, 15, 0.94);
+    --surface-raised: #102117;
+    --surface-strong: #142a1c;
+    --text: #e2f2e6;
+    --text-soft: #afc8b7;
+    --muted: #789584;
+    --muted-dark: #4e6d59;
+    --green: #67f58d;
+    --green-bright: #9affb0;
+    --green-deep: #1bc75a;
+    --green-wash: rgba(85, 245, 132, 0.09);
+    --green-line: rgba(103, 245, 141, 0.2);
+    --border: rgba(163, 205, 174, 0.13);
+    --border-strong: rgba(103, 245, 141, 0.3);
+    --danger: #ff8585;
+    --danger-wash: rgba(255, 104, 104, 0.1);
+    --shadow: 0 24px 70px rgba(0, 0, 0, 0.34);
+    --radius: 18px;
+    --radius-small: 10px;
+    --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    min-width: 320px;
+    min-height: 100%;
+    background: var(--page);
+    scroll-behavior: smooth;
+}
+
+body {
+    min-height: 100vh;
+    margin: 0;
+    color: var(--text);
+    background:
+        radial-gradient(ellipse at 14% 0%, rgba(32, 132, 69, 0.15), transparent 34rem),
+        radial-gradient(ellipse at 92% 18%, rgba(24, 92, 48, 0.12), transparent 31rem),
+        linear-gradient(145deg, #07100b 0%, #09140d 48%, #07100b 100%);
+    font-family: var(--sans);
+    line-height: 1.5;
+    isolation: isolate;
+}
+
+body::before,
+body::after {
+    position: fixed;
+    z-index: -1;
+    inset: 0;
+    pointer-events: none;
+    content: "";
+}
+
+body::before {
+    opacity: 0.32;
+    background-image:
+        linear-gradient(rgba(103, 245, 141, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(103, 245, 141, 0.04) 1px, transparent 1px);
+    background-size: 46px 46px;
+    mask-image: linear-gradient(to bottom, black, transparent 82%);
+}
+
+body::after {
+    opacity: 0.2;
+    background: repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent 3px,
+        rgba(0, 0, 0, 0.19) 4px
+    );
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+    -webkit-tap-highlight-color: transparent;
+}
+
+button,
+a {
+    touch-action: manipulation;
+}
+
+a {
+    color: var(--green);
+    text-decoration: none;
+}
+
+a:hover {
+    color: var(--green-bright);
+}
+
+button {
+    color: inherit;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid var(--green-bright);
+    outline-offset: 3px;
+}
+
+::selection {
+    color: #041008;
+    background: var(--green);
+}
+
+.app-shell,
+.admin-shell {
+    width: min(1180px, calc(100% - 48px));
+    margin: 0 auto;
+}
+
+/* Header and navigation */
+
+.topbar {
+    display: flex;
+    min-height: 82px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    border-bottom: 1px solid var(--border);
+}
+
+.brand {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 12px;
+    color: var(--text);
+}
+
+.brand:hover {
+    color: var(--text);
+}
+
+.brand__mark {
+    position: relative;
+    display: grid;
+    width: 34px;
+    height: 34px;
+    place-items: center;
+    overflow: hidden;
+    border: 1px solid var(--border-strong);
+    border-radius: 9px;
+    background: linear-gradient(145deg, rgba(103, 245, 141, 0.17), rgba(103, 245, 141, 0.025));
+    box-shadow: inset 0 0 16px rgba(103, 245, 141, 0.08), 0 0 20px rgba(103, 245, 141, 0.07);
+}
+
+.brand__mark::before,
+.brand__mark::after,
+.brand__mark span {
+    position: absolute;
+    display: block;
+    content: "";
+    background: var(--green);
+    box-shadow: 0 0 8px rgba(103, 245, 141, 0.65);
+}
+
+.brand__mark::before {
+    width: 2px;
+    height: 19px;
+    transform: translateX(-6px);
+}
+
+.brand__mark::after {
+    width: 2px;
+    height: 19px;
+    transform: translateX(6px);
+}
+
+.brand__mark span {
+    width: 13px;
+    height: 2px;
+}
+
+.brand__wordmark {
+    font-family: var(--mono);
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.09em;
+}
+
+.brand__wordmark span {
+    margin-left: 4px;
+    color: var(--green);
+    font-size: 0.85em;
+    letter-spacing: -0.16em;
+}
+
+.topbar__session,
+.topbar__actions {
+    display: flex;
+    align-items: center;
+}
+
+.topbar__session {
+    min-width: 0;
+    gap: 10px;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 0.67rem;
+    letter-spacing: 0.11em;
+    white-space: nowrap;
+}
+
+.topbar__separator {
+    color: var(--muted-dark);
+}
+
+.topbar__user {
+    max-width: 150px;
+    overflow: hidden;
+    color: var(--text-soft);
+    text-overflow: ellipsis;
+}
+
+.status-indicator,
+.eyebrow__marker,
+.panel-state > span,
+.session-card__signal > span {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 11px rgba(103, 245, 141, 0.8);
+}
+
+.topbar__actions {
+    gap: 8px;
+}
+
+.logout-form {
+    display: inline-flex;
+    margin: 0;
+}
+
+.button {
+    display: inline-flex;
+    min-height: 39px;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 0.62rem 0.95rem;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1.2;
+    text-align: center;
+    transition: color 160ms ease, background 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.button:hover:not(:disabled) {
+    transform: translateY(-1px);
+}
+
+.button:disabled {
+    cursor: not-allowed;
+    opacity: 0.4;
+}
+
+.button--quiet {
+    border-color: transparent;
+    color: var(--text-soft);
+    background: transparent;
+}
+
+.button--quiet:hover:not(:disabled) {
+    border-color: var(--green-line);
+    color: var(--green-bright);
+    background: var(--green-wash);
+}
+
+.button--outline {
+    border-color: var(--border-strong);
+    color: var(--green-bright);
+    background: rgba(103, 245, 141, 0.035);
+}
+
+.button--outline:hover:not(:disabled) {
+    border-color: var(--green);
+    background: rgba(103, 245, 141, 0.1);
+    box-shadow: 0 0 18px rgba(103, 245, 141, 0.08);
+}
+
+.button--primary {
+    border-color: var(--green);
+    color: #06120a;
+    background: var(--green);
+    box-shadow: 0 0 24px rgba(103, 245, 141, 0.12);
+}
+
+.button--primary:hover:not(:disabled) {
+    border-color: var(--green-bright);
+    background: var(--green-bright);
+    box-shadow: 0 0 28px rgba(103, 245, 141, 0.24);
+}
+
+.button--danger {
+    border-color: rgba(255, 133, 133, 0.3);
+    color: var(--danger);
+    background: var(--danger-wash);
+}
+
+.button--danger:hover:not(:disabled) {
+    border-color: rgba(255, 133, 133, 0.6);
+    background: rgba(255, 104, 104, 0.16);
+}
+
+.button--small {
+    min-height: 31px;
+    padding: 0.44rem 0.68rem;
+    font-size: 0.61rem;
+}
+
+.button--full {
+    width: 100%;
+}
+
+.theme-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 5px;
+    cursor: pointer;
+}
+
+.theme-switch__label {
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 0.59rem;
+    letter-spacing: 0.1em;
+}
+
+.theme-switch input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    clip-path: inset(50%);
+}
+
+.theme-switch__track {
+    display: flex;
+    width: 34px;
+    height: 19px;
+    align-items: center;
+    padding: 2px;
+    border: 1px solid var(--border-strong);
+    border-radius: 20px;
+    background: var(--surface-raised);
+    transition: background 160ms ease;
+}
+
+.theme-switch__thumb {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 8px rgba(103, 245, 141, 0.65);
+    transition: transform 160ms ease;
+}
+
+.theme-switch input:checked + .theme-switch__track .theme-switch__thumb {
+    transform: translateX(15px);
+}
+
+.theme-switch input:focus-visible + .theme-switch__track {
+    outline: 2px solid var(--green-bright);
+    outline-offset: 3px;
+}

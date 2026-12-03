@@ -1,0 +1,6 @@
+/* dfai styles are separated by responsibility; import order is intentional. */
+@import url("base.css");
+@import url("workspace.css");
+@import url("admin.css");
+@import url("theme.css");
+@import url("responsive.css");

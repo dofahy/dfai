@@ -3,27 +3,26 @@
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <meta name="csrf-token" content="{{ csrf_token() }}" />
+        {% if not demo_mode %}
+            <meta name="csrf-token" content="{{ csrf_token() }}" />
+        {% endif %}
         <meta name="theme-color" content="#07100b" />
         <title>dfai // Secure Chat Workspace</title>
-        <link
-            rel="icon"
-            type="image/svg+xml"
-            href="{{ url_for('static', filename='dfai.svg') }}"
-        />
-        <link
-            rel="icon"
-            type="image/x-icon"
-            href="{{ url_for('static', filename='dfai.ico') }}"
-        />
+        {% if not demo_mode %}
+            <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='dfai.svg') }}" />
+            <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}" />
+        {% endif %}
         <link
             rel="stylesheet"
             type="text/css"
-            href="{{ url_for('static', filename='style.css') }}"
+            href="{{ url_for('static', filename='css/app.css') }}"
         />
     </head>
 
-    <body data-user-id="{{ current_user.id }}">
+    <body data-user-id="{{ 'demo' if demo_mode else current_user.id }}" data-provider="{{ 'demo' if demo_mode else 'flask' }}">
+        {% if demo_mode %}
+            {% include 'includes/demo_banner.html' %}
+        {% endif %}
         <div class="app-shell" id="app-shell">
             <header class="topbar">
                 <a class="brand" href="{{ url_for('bp.index') }}" aria-label="dfai home">
@@ -33,18 +32,24 @@
 
                 <div class="topbar__session" aria-label="Session status">
                     <span class="status-indicator" aria-hidden="true"></span>
-                    <span>SESSION ACTIVE</span>
+                    <span>{{ 'DEMO SESSION' if demo_mode else 'SESSION ACTIVE' }}</span>
                     <span class="topbar__separator">/</span>
-                    <span class="topbar__user">{{ current_user.username }}</span>
+                    <span class="topbar__user">{{ 'visitor' if demo_mode else current_user.username }}</span>
                 </div>
 
                 <nav class="topbar__actions" aria-label="Main navigation">
-                    {% if current_user.role == "admin" %}
+                    {% if demo_mode %}
+                        <a class="button button--quiet" href="{{ url_for('admin.users') }}">
+                            <span aria-hidden="true">⌘</span> ADMIN PREVIEW
+                        </a>
+                    {% elif current_user.role == "admin" %}
                         <a class="button button--quiet" href="{{ url_for('admin.users') }}">
                             <span aria-hidden="true">⌘</span> ADMIN
                         </a>
                     {% endif %}
-                    <a class="button button--quiet" href="{{ url_for('bp.change_password') }}">CHANGE PASSWORD</a>
+                    {% if not demo_mode %}
+                        <a class="button button--quiet" href="{{ url_for('bp.change_password') }}">CHANGE PASSWORD</a>
+                    {% endif %}
                     <button id="view-log-button" class="button button--quiet" type="button" aria-controls="log-drawer" aria-expanded="false">
                         <span aria-hidden="true">▤</span> HISTORY
                     </button>
@@ -55,10 +60,12 @@
                             <span class="theme-switch__thumb"></span>
                         </span>
                     </label>
-                    <form class="logout-form" method="post" action="{{ url_for('bp.logout') }}">
-                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-                        <button class="button button--outline" type="submit">SIGN OUT</button>
-                    </form>
+                    {% if not demo_mode %}
+                        <form class="logout-form" method="post" action="{{ url_for('bp.logout') }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                            <button class="button button--outline" type="submit">SIGN OUT</button>
+                        </form>
+                    {% endif %}
                 </nav>
             </header>
 
@@ -108,7 +115,9 @@
                             </div>
                             <span class="panel-state"><span></span> READY FOR INPUT</span>
                         </div>
-                        <div id="output" role="log" aria-live="polite" aria-relevant="additions text"></div>
+                        <div id="output" role="log" aria-live="polite" aria-relevant="additions text">{% if demo_mode %}Welcome to the dfai public preview. Send a message to explore the interface.
+
+Try asking about authentication, inference providers, application architecture or conversation history. Responses are built in; no backend or live model is connected.{% endif %}</div>
                     </section>
 
                     <section class="composer-panel" aria-label="Compose a message">
@@ -126,15 +135,17 @@
                             spellcheck="true"
                         ></textarea>
                         <div class="composer-panel__footer">
-                            <label class="source-field" for="search_query">
-                                <span class="source-field__label">WEB CONTEXT <span>OPTIONAL</span></span>
-                                <input
-                                    type="url"
-                                    id="search_query"
-                                    placeholder="https://example.com/article"
-                                    autocomplete="url"
-                                />
-                            </label>
+                            {% if demo_mode %}
+                                <div class="source-field demo-disabled-group" tabindex="0" role="note" data-tooltip="Disabled in demo mode" aria-label="Web context is disabled in demo mode">
+                                    <label class="source-field__label" for="search_query">WEB CONTEXT <span>UNAVAILABLE</span></label>
+                                    <input type="url" id="search_query" placeholder="Unavailable in static demo" autocomplete="off" disabled />
+                                </div>
+                            {% else %}
+                                <label class="source-field" for="search_query">
+                                    <span class="source-field__label">WEB CONTEXT <span>OPTIONAL</span></span>
+                                    <input type="url" id="search_query" placeholder="https://example.com/article" autocomplete="url" />
+                                </label>
+                            {% endif %}
                             <div class="composer-actions">
                                 <button id="clearMemoryButton" class="button button--quiet" type="button">
                                     <span aria-hidden="true">↻</span> NEW THREAD
@@ -152,7 +163,7 @@
                                 <span class="section-number">02</span>
                                 <h2 id="transcript-heading">SESSION TRANSCRIPT</h2>
                             </div>
-                            <span class="micro-label">CURRENT CONVERSATION</span>
+                            <span class="micro-label">{{ 'LOCAL DEMO CONVERSATION' if demo_mode else 'CURRENT CONVERSATION' }}</span>
                         </div>
                         <div class="chat-output">
                             <pre>{{ chat_output }}</pre>
@@ -162,7 +173,7 @@
             </main>
 
             <footer class="app-footer">
-                <span>dfai <span class="footer-slash">//</span> PRIVATE WORKSPACE</span>
+                <span>dfai <span class="footer-slash">//</span> {{ 'STATIC DEMONSTRATION' if demo_mode else 'PRIVATE WORKSPACE' }}</span>
                 <span>&copy; 2025 Donal Fahy</span>
             </footer>
         </div>
@@ -182,7 +193,7 @@
                 <div>
                     <p class="eyebrow"><span class="eyebrow__marker"></span> STORAGE / HISTORY</p>
                     <h2 id="log-drawer-title">Conversation log</h2>
-                    <p class="log-drawer__subtitle">Review, archive or restore previous exchanges.</p>
+                    <p class="log-drawer__subtitle">{{ 'Stored locally in this browser only.' if demo_mode else 'Review, archive or restore previous exchanges.' }}</p>
                 </div>
                 <button class="icon-button close-log-button" type="button" aria-label="Close conversation history">×</button>
             </div>
@@ -196,7 +207,7 @@
             <div class="log-drawer__body">
                 <div class="log-drawer__body-label">
                     <span>TRANSCRIPT DATA</span>
-                    <span class="panel-state"><span></span> READ ONLY</span>
+                    <span class="panel-state"><span></span> {{ 'LOCAL DEMO DATA' if demo_mode else 'READ ONLY' }}</span>
                 </div>
                 <pre id="log-content" aria-live="polite">Select History to load the current conversation.</pre>
             </div>
@@ -233,9 +244,6 @@
             </div>
         </div>
 
-        <script
-            src="{{ url_for('static', filename='js/script.js', v='20261203-1') }}"
-            defer
-        ></script>
+        <script type="module" src="{{ url_for('static', filename='js/app.js') }}"></script>
     </body>
 </html>

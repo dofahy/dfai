@@ -1,0 +1,24 @@
+{
+  "application": {
+    "name": "dfai",
+    "version": "2.1.1",
+    "environment": "Static demonstration",
+    "status": "Preview only"
+  },
+  "settings": {
+    "INFERENCE_PROVIDER": "canned",
+    "OLLAMA_BASE_URL": "http://127.0.0.1:11434",
+    "OLLAMA_MODEL": "gemma4:12b",
+    "OLLAMA_TIMEOUT": "300",
+    "config_ai": "Not configured in demo",
+    "compartment_id": "ocid1.compartment.example.invalid",
+    "endpoint": "https://example.invalid/inference",
+    "model_id": "Example model OCID",
+    "CANNED_RESPONSE_FILE": "Packaged default responses"
+  },
+  "users": [
+    {"id": 1, "username": "demo-admin", "email": "demo-admin@example.invalid", "role": "admin", "is_active": true},
+    {"id": 2, "username": "analyst", "email": "analyst@example.invalid", "role": "user", "is_active": true},
+    {"id": 3, "username": "operator", "email": "operator@example.invalid", "role": "user", "is_active": false}
+  ]
+}
