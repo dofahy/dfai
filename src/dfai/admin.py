@@ -14,7 +14,7 @@ from flask import (
     request,
     url_for,
 )
-from flask_login import current_user
+from flask_login import current_user, login_user
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from werkzeug.security import generate_password_hash
@@ -295,10 +295,17 @@ def reset_user_password(user_id):
     # through their own account page.
     user.password_hash = generate_password_hash(password)
     user.must_change_password = False
+    user.session_version += 1
     db.session.commit()
+
+    # If an administrator resets their own password, refresh only this active
+    # session. Every other browser and remember-me token now has an old version.
+    if user.id == current_user.id:
+        login_user(user, remember=False, fresh=True)
+
     flash(
         f"Password updated for {user.username}. "
-        "Existing signed-in sessions are not revoked.",
+        "Other signed-in sessions have been invalidated.",
         "success",
     )
     return redirect(url_for("admin.users"))

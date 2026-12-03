@@ -222,12 +222,23 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
     @login_manager.user_loader
     def load_user(user_id: str) -> User | None:
         try:
-            parsed_user_id = int(user_id)
-        except TypeError, ValueError:
+            user_id_value, separator, session_version_value = user_id.partition(":")
+            parsed_user_id = int(user_id_value)
+            # Sessions issued before session-version support are treated as
+            # version zero. They are invalidated the first time the account's
+            # password is changed or reset.
+            session_version = int(session_version_value) if separator else 0
+            if parsed_user_id <= 0 or session_version < 0:
+                return None
+        except AttributeError, TypeError, ValueError:
             return None
 
         user = db.session.get(User, parsed_user_id)
-        if user is None or not user.is_active:
+        if (
+            user is None
+            or not user.is_active
+            or user.session_version != session_version
+        ):
             return None
         return user
 

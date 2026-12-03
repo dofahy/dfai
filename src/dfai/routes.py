@@ -131,7 +131,11 @@ def change_password():
         else:
             current_user.password_hash = generate_password_hash(new_password)
             current_user.must_change_password = False
+            current_user.session_version += 1
             db.session.commit()
+            # Keep the current browser signed in under the new version while
+            # invalidating all other sessions and remember-me tokens.
+            login_user(current_user, remember=False, fresh=True)
             session.permanent = True
             flash("Password updated successfully.", "success")
             return redirect(url_for("bp.index"))

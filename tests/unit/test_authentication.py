@@ -415,6 +415,44 @@ def test_regular_user_can_change_password_from_account_page(security_app):
         assert user.must_change_password is False
 
 
+def test_self_service_password_change_invalidates_other_sessions_and_keeps_current(
+    security_app,
+):
+    client = security_app.test_client()
+    sign_in(client)
+
+    other_client = security_app.test_client()
+    with security_app.app_context():
+        user = db.session.get(User, security_app.config["ACTIVE_USER_ID"])
+        old_session_identity = user.get_id()
+
+    with other_client.session_transaction() as session:
+        session["_user_id"] = old_session_identity
+        session["_fresh"] = True
+
+    page = client.get("/change-password")
+    response = client.post(
+        "/change-password",
+        data={
+            "csrf_token": get_csrf_token(page),
+            "current_password": "correct-password",
+            "new_password": "replacement-password-2026",
+            "confirm_password": "replacement-password-2026",
+        },
+    )
+
+    assert response.status_code == 302
+    assert client.get("/").status_code == 200
+
+    stale_response = other_client.get("/")
+    assert stale_response.status_code == 302
+    assert "/login" in stale_response.headers["Location"]
+
+    with security_app.app_context():
+        user = db.session.get(User, security_app.config["ACTIVE_USER_ID"])
+        assert user.session_version == 1
+
+
 def test_forced_password_change_does_not_request_temporary_password(security_app):
     with security_app.app_context():
         user = db.session.get(User, security_app.config["ACTIVE_USER_ID"])

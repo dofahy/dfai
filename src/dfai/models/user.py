@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from flask_login import UserMixin
-from sqlalchemy import CheckConstraint, String, UniqueConstraint
+from sqlalchemy import CheckConstraint, Integer, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from dfai.extensions import db
@@ -45,6 +45,13 @@ class User(UserMixin, db.Model):
         nullable=False,
     )
 
+    session_version: Mapped[int] = mapped_column(
+        Integer,
+        default=0,
+        server_default="0",
+        nullable=False,
+    )
+
     must_change_password: Mapped[bool] = mapped_column(
         default=False,
         server_default="0",
@@ -57,6 +64,10 @@ class User(UserMixin, db.Model):
         server_default="user",
         nullable=False,
     )
+
+    def get_id(self) -> str:
+        """Return a session identity invalidated by password changes."""
+        return f"{self.id}:{self.session_version}"
 
     conversations: Mapped[list[Conversation]] = relationship(
         back_populates="user",

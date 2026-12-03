@@ -340,6 +340,49 @@ def test_admin_can_reset_another_users_password(admin_client, db_app):
         assert user.must_change_password is False
 
 
+def test_admin_password_reset_invalidates_existing_user_sessions(admin_client, db_app):
+    user_id = create_user(db_app)
+    existing_session = db_app.test_client()
+
+    with db_app.app_context():
+        user = db.session.get(User, user_id)
+        old_session_identity = user.get_id()
+
+    with existing_session.session_transaction() as session:
+        session["_user_id"] = old_session_identity
+        session["_fresh"] = True
+
+    response = admin_client.post(
+        f"/admin/users/{user_id}/password",
+        data={"password": "replacement-password"},
+    )
+
+    assert response.status_code == 302
+    with db_app.app_context():
+        user = db.session.get(User, user_id)
+        assert user.session_version == 1
+
+    stale_response = existing_session.get("/")
+    assert stale_response.status_code == 302
+    assert "/login" in stale_response.headers["Location"]
+
+
+def test_admin_resetting_own_password_keeps_current_session(
+    admin_client, db_app, admin_user
+):
+    response = admin_client.post(
+        f"/admin/users/{admin_user}/password",
+        data={"password": "replacement-password"},
+    )
+
+    assert response.status_code == 302
+    assert admin_client.get("/admin/users").status_code == 200
+
+    with db_app.app_context():
+        user = db.session.get(User, admin_user)
+        assert user.session_version == 1
+
+
 def test_admin_rejects_short_password_reset(admin_client, db_app):
     user_id = create_user(db_app)
 
